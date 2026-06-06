@@ -1,0 +1,2550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Bulk Ad Creative Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100;200;300;400;500;600;700;800;900&family=Poppins:wght@100;200;300;400;500;600;700;800;900&family=Roboto:wght@100;300;400;500;700;900&family=Open+Sans:wght@300;400;500;600;700;800&family=Lato:wght@100;300;400;700;900&family=Source+Sans+3:wght@200;300;400;500;600;700;800;900&family=League+Spartan:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Poppins',sans-serif;background:linear-gradient(135deg,#f0eef8 0%,#e8e4f8 100%);display:flex;height:100vh;overflow:hidden}
+:root{--purple:#7c3aed;--purple-light:#ede9fe;--purple-mid:#8b5cf6;--purple-dark:#5b21b6}
+
+#sidebar{width:330px;min-width:330px;background:#fff;border-right:1px solid #e5e7eb;display:flex;flex-direction:column;height:100vh;overflow-y:auto;box-shadow:2px 0 16px rgba(124,58,237,.07);scrollbar-width:thin;scrollbar-color:#e5e7eb transparent}
+#sidebar::-webkit-scrollbar{width:4px}
+#sidebar::-webkit-scrollbar-thumb{background:#e5e7eb;border-radius:4px}
+.sidebar-header{padding:18px 20px;border-bottom:2px solid #ede9fe;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#7c3aed,#8b5cf6)}
+.sidebar-header h1{font-size:15px;font-weight:700;color:#fff;letter-spacing:.02em}
+.sidebar-header span{font-size:10px;color:#fff;background:rgba(255,255,255,.25);padding:2px 8px;border-radius:20px;font-weight:600}
+
+.section{border-bottom:1px solid #f0eef8}
+.section-header{display:flex;align-items:center;gap:10px;padding:13px 20px;cursor:pointer;user-select:none;transition:background .15s}
+.section-header:hover{background:#faf9ff}
+.section-icon{color:var(--purple);width:20px;text-align:center;font-size:15px}
+.section-title{font-size:11px;font-weight:700;color:var(--purple);letter-spacing:.05em;flex:1}
+.section-chevron{color:#9ca3af;transition:transform .2s}
+.section-chevron.open{transform:rotate(180deg)}
+.section-body{padding:0 20px 16px;display:none;background:#fff}
+.section-body.open{display:block}
+
+label.field-label{font-size:11px;color:#6b7280;display:block;margin:10px 0 4px;font-weight:500}
+input[type=text],input[type=url],input[type=number],select,textarea{width:100%;border:1.5px solid #e5e7eb;border-radius:8px;padding:8px 11px;font-size:13px;font-family:'Poppins',sans-serif;outline:none;transition:border .15s,box-shadow .15s;background:#fff;color:#1f2937}
+input[type=text]:focus,input[type=url]:focus,input[type=number]:focus,select:focus,textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(124,58,237,.1)}
+select option{background:#fff;color:#1f2937}
+textarea{resize:vertical;min-height:120px;line-height:1.6}
+select{cursor:pointer}
+
+.slider-row{display:flex;align-items:center;gap:8px;margin:5px 0}
+.slider-row input[type=range]{flex:1;accent-color:var(--purple);height:4px;cursor:pointer}
+.slider-row input[type=number]{width:56px;min-width:56px;text-align:center;padding:5px 6px}
+
+.check-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0}
+.check-row label{font-size:13px;color:#374151;font-weight:500}
+input[type=checkbox]{accent-color:var(--purple);width:15px;height:15px;cursor:pointer}
+
+.tabs{display:flex;border-bottom:2px solid #f0eef8;margin-bottom:12px;gap:2px}
+.tab{flex:1;text-align:center;padding:8px;font-size:12px;cursor:pointer;color:#9ca3af;border-bottom:2px solid transparent;transition:all .2s;font-weight:500;border-radius:6px 6px 0 0}
+.tab:hover{background:#faf9ff;color:var(--purple)}
+.tab.active{color:var(--purple);border-bottom-color:var(--purple);font-weight:700;background:#faf5ff}
+
+.color-row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.palette-grid{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}
+.palette-swatch{width:26px;height:26px;border-radius:7px;cursor:pointer;border:2px solid transparent;transition:transform .1s}
+.palette-swatch:hover{transform:scale(1.2)}
+.palette-swatch.selected{border-color:#1f2937}
+
+.upload-btn{width:100%;padding:11px;border:1.5px dashed #c4b5fd;border-radius:10px;background:#faf5ff;cursor:pointer;font-size:13px;color:var(--purple);text-align:center;transition:all .2s;display:block;font-weight:600}
+.upload-btn:hover{border-color:var(--purple);background:#ede9fe}
+.thumb-grid{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.thumb{width:54px;height:54px;object-fit:cover;border-radius:7px;border:2px solid transparent;cursor:pointer;transition:border-color .15s}
+.thumb.selected,.thumb:hover{border-color:var(--purple)}
+.distribute-btn{width:100%;padding:8px;background:#ede9fe;color:var(--purple);border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;margin:6px 0;font-family:'Poppins',sans-serif;transition:all .2s}
+.distribute-btn:hover{background:#ddd6fe}
+
+.vivid-btn{width:100%;padding:12px;background:linear-gradient(135deg,#f97316,#ef4444);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;letter-spacing:.03em;margin-bottom:10px;transition:all .2s;box-shadow:0 3px 10px rgba(239,68,68,.3)}
+.vivid-btn:hover{box-shadow:0 5px 16px rgba(239,68,68,.4);transform:translateY(-1px)}
+.vivid-hint{font-size:10px;color:#9ca3af;text-align:center;margin-bottom:10px;line-height:1.4}
+
+.align-group{display:flex;gap:4px}
+.align-btn{flex:1;padding:7px;border:1.5px solid #e5e7eb;border-radius:8px;background:#fff;cursor:pointer;font-size:14px;color:#6b7280;transition:all .15s;text-align:center;font-weight:500}
+.align-btn:hover{border-color:var(--purple);color:var(--purple)}
+.align-btn.active{background:var(--purple);color:#fff;border-color:var(--purple);box-shadow:0 2px 6px rgba(124,58,237,.3)}
+
+.size-list{display:flex;flex-direction:column;gap:5px;margin:8px 0}
+.size-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border:1.5px solid #e5e7eb;border-radius:8px;cursor:pointer;transition:all .15s;background:#fafafa}
+.size-item:hover{border-color:#c4b5fd}
+.size-item.active{border-color:var(--purple);background:#faf5ff}
+.size-item span{font-size:13px;color:#374151}
+.size-item small{font-size:11px;color:#9ca3af}
+
+.template-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.template-btn{padding:8px 6px;border:1.5px solid #e5e7eb;border-radius:8px;background:#fff;font-size:11px;cursor:pointer;color:#374151;font-family:'Poppins',sans-serif;transition:all .15s;text-align:center;font-weight:500}
+.template-btn:hover{border-color:var(--purple);color:var(--purple);background:#faf5ff}
+
+.preset-row{display:flex;gap:6px;margin-top:8px}
+.preset-row input{flex:1}
+.preset-save-btn{padding:8px 12px;background:var(--purple);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px}
+
+.unsplash-row{display:flex;gap:6px;margin:8px 0}
+.unsplash-row input{flex:1}
+.unsplash-fetch-btn{padding:8px 12px;background:var(--purple);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;font-family:'Poppins',sans-serif;white-space:nowrap}
+
+.highlight-row{display:flex;gap:6px;margin:6px 0}
+.hl-btn{flex:1;padding:7px;border:1.5px solid #e5e7eb;border-radius:8px;background:#fff;font-size:12px;cursor:pointer;color:#374151;font-family:'Poppins',sans-serif;transition:all .15s;text-align:center;font-weight:500}
+.hl-btn.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#topbar{background:#fff;border-bottom:1px solid #e5e7eb;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+#topbar h2{font-size:14px;font-weight:700;color:#374151}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.select-all-btn{padding:6px 14px;border:1.5px solid #e5e7eb;border-radius:20px;background:#fff;font-size:12px;cursor:pointer;color:#6b7280;font-family:'Poppins',sans-serif;transition:all .15s;font-weight:500}
+.select-all-btn:hover{border-color:var(--purple);color:var(--purple)}
+.download-btn{padding:9px 20px;background:linear-gradient(135deg,var(--purple),var(--purple-mid));color:#fff;border:none;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;transition:all .2s;box-shadow:0 3px 10px rgba(124,58,237,.3)}
+.download-btn:hover{box-shadow:0 5px 16px rgba(124,58,237,.4);transform:translateY(-1px)}
+.download-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+
+#canvas-grid{flex:1;overflow-y:auto;padding:24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;align-content:start;background:#f0eef8}
+.canvas-wrap{position:relative;cursor:pointer;border-radius:12px;transition:transform .15s}
+.canvas-wrap:hover{transform:translateY(-2px)}
+.canvas-wrap .sel-circle{position:absolute;top:8px;left:8px;width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.2);z-index:10;transition:all .15s}
+.canvas-wrap.selected .sel-circle{background:var(--purple);border-color:#fff;box-shadow:0 0 0 3px rgba(124,58,237,.25)}
+.canvas-wrap canvas{display:block;width:100%;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.canvas-wrap:hover canvas{box-shadow:0 8px 24px rgba(124,58,237,.2)}
+.canvas-wrap.selected canvas{box-shadow:0 4px 16px rgba(0,0,0,.12),0 0 0 2.5px var(--purple)}
+.card-label{font-size:11px;font-weight:500;color:#9ca3af;text-align:center;margin-top:6px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.canvas-wrap .zoom-icon{position:absolute;bottom:32px;right:8px;width:28px;height:28px;background:rgba(0,0,0,.55);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;opacity:0;transition:opacity .15s;z-index:11;cursor:pointer;backdrop-filter:blur(4px)}
+.canvas-wrap:hover .zoom-icon{opacity:1}
+.per-card-badge{position:absolute;top:8px;right:8px;background:rgba(124,58,237,.85);color:#fff;font-size:9px;padding:2px 7px;border-radius:20px;font-weight:700;z-index:10}
+
+.sync-box{background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;padding:13px;margin:7px 0}
+.sync-box h4{font-size:12px;font-weight:700;color:#374151;margin-bottom:7px}
+.sync-box p{font-size:11px;color:#6b7280;margin-bottom:7px;line-height:1.5}
+.sync-btn{padding:8px 16px;background:var(--purple);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Poppins',sans-serif}
+.csv-drop{border:1.5px dashed #d1d5db;border-radius:8px;padding:15px;text-align:center;cursor:pointer;background:#fafafa;transition:all .15s;margin-top:10px}
+.csv-drop:hover{border-color:var(--purple);background:#faf5ff}
+.csv-drop p{font-size:12px;color:var(--purple);font-weight:600}
+.csv-drop small{font-size:11px;color:#9ca3af}
+
+.sec-divider{font-size:10px;font-weight:700;color:#9ca3af;letter-spacing:.08em;text-transform:uppercase;margin:12px 0 6px}
+
+.empty-state{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;color:#9ca3af;text-align:center}
+.empty-state h3{font-size:16px;color:#6b7280;margin-bottom:8px}
+.empty-state p{font-size:13px;line-height:1.6}
+
+#preview-modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);align-items:center;justify-content:center;flex-direction:column;gap:14px;backdrop-filter:blur(8px)}
+#preview-modal.open{display:flex}
+#modal-canvas{max-width:min(88vw,560px);max-height:min(82vh,750px);border-radius:14px;box-shadow:0 12px 60px rgba(0,0,0,.7);display:block}
+.modal-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:580px;padding:0 12px}
+.modal-close,.modal-nav-btn{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.modal-close:hover,.modal-nav-btn:hover{background:rgba(255,255,255,.25)}
+.modal-dl-btn{padding:8px 20px;background:linear-gradient(135deg,var(--purple),var(--purple-mid));color:#fff;border:none;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;box-shadow:0 3px 12px rgba(124,58,237,.4)}
+.modal-title{color:rgba(255,255,255,.6);font-size:11px;max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modal-counter{color:rgba(255,255,255,.4);font-size:11px;font-family:'Poppins',sans-serif}
+
+.smart-pos-btn{padding:7px 4px;border:1.5px solid #c4b5fd;border-radius:8px;background:#fff;font-size:11px;cursor:pointer;color:#6d28d9;font-family:'Poppins',sans-serif;font-weight:600;transition:all .15s;text-align:center}
+.smart-pos-btn:hover,.smart-pos-btn.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+
+.img-drag-status{display:none;background:#faf5ff;border:1px solid #c4b5fd;border-radius:8px;padding:8px 10px;margin:6px 0;text-align:center}
+.img-drag-status.active{display:block}
+.img-drag-status p{font-size:11px;color:var(--purple);font-weight:700}
+.img-drag-status small{font-size:10px;color:#9ca3af}
+.drag-mode-btn{width:100%;padding:9px;border:1.5px solid #e5e7eb;border-radius:8px;background:#fff;font-size:12px;font-weight:600;cursor:pointer;color:#6b7280;font-family:'Poppins',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .15s;margin:6px 0}
+.drag-mode-btn:hover{border-color:var(--purple);color:var(--purple)}
+.drag-mode-btn.active{background:#faf5ff;border-color:var(--purple);color:var(--purple)}
+.canvas-wrap.drag-active-card{cursor:grab}
+.canvas-wrap.drag-active-card:active{cursor:grabbing}
+
+.loading-overlay{position:fixed;inset:0;background:rgba(255,255,255,.8);display:none;align-items:center;justify-content:center;z-index:9998}
+.spinner{width:40px;height:40px;border:3px solid #e5e7eb;border-top-color:var(--purple);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div class="sidebar-header">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
+    <h1>Ad Creative Studio</h1>
+    <span>BULK</span>
+  </div>
+
+  <!-- PROJECT -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection('project')">
+      <svg class="section-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span class="section-title">🗂 Canvas & Size</span>
+      <svg class="section-chevron open" id="chev-project" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="section-body open" id="body-project">
+      <div class="sec-divider">Canvas Sizes</div>
+      <div class="size-list">
+        <div class="size-item active" id="sz-square" onclick="setSize('square')"><span>Square</span><small>1080×1080</small><input type="checkbox" checked id="chk-square" onclick="setSize('square')"></div>
+        <div class="size-item" id="sz-vertical" onclick="setSize('vertical')"><span>Vertical</span><small>1080×1350</small><input type="checkbox" id="chk-vertical" onclick="setSize('vertical')"></div>
+        <div class="size-item" id="sz-custom" onclick="setSize('custom')"><span>Custom</span><small></small><input type="checkbox" id="chk-custom" onclick="setSize('custom')"></div>
+      </div>
+      <div id="custom-size-row" style="display:none;gap:8px;margin:6px 0;flex-direction:column">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div><label class="field-label">Width (px)</label><input type="number" id="custom-w" value="1080" min="100" max="3000" oninput="updateCustomSizeLabel();renderAll()" onchange="updateCustomSizeLabel();renderAll()"/></div>
+          <div><label class="field-label">Height (px)</label><input type="number" id="custom-h" value="1080" min="100" max="3000" oninput="updateCustomSizeLabel();renderAll()" onchange="updateCustomSizeLabel();renderAll()"/></div>
+        </div>
+        <div id="custom-size-badge" style="background:linear-gradient(135deg,#7c3aed,#8b5cf6);color:#fff;border-radius:8px;padding:8px 12px;text-align:center;font-size:13px;font-weight:700;letter-spacing:.03em">1080 × 1080 px</div>
+      </div>
+      <div class="sec-divider" style="margin-top:14px">Templates</div>
+      <div class="template-grid">
+        <button class="template-btn" onclick="applyTemplate('bold')">Bold & Centered</button>
+        <button class="template-btn" onclick="applyTemplate('minimal')">Minimalist Vertical</button>
+        <button class="template-btn" onclick="applyTemplate('sale')">Sale Announcement</button>
+        <button class="template-btn" onclick="applyTemplate('redyellow')">Red & Yellow Theme</button>
+      </div>
+      <div class="sec-divider" style="margin-top:14px">User Presets</div>
+      <div class="preset-row">
+        <input type="text" id="preset-name" placeholder="Preset name..."/>
+        <button class="preset-save-btn" onclick="savePreset()">💾</button>
+      </div>
+      <div id="preset-list" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:5px"></div>
+    </div>
+  </div>
+
+  <!-- BACKGROUND -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection('bg')">
+      <svg class="section-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      <span class="section-title">🎨 Background</span>
+      <svg class="section-chevron" id="chev-bg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="section-body" id="body-bg">
+      <div class="tabs">
+        <div class="tab active" id="tab-solid" onclick="setBgTab('solid')">Solid Colour</div>
+        <div class="tab" id="tab-gradient" onclick="setBgTab('gradient')">Gradient</div>
+        <div class="tab" id="tab-image" onclick="setBgTab('image')">Image</div>
+      </div>
+      <div id="bg-solid">
+        <div class="color-row">
+          <input type="color" id="bg-color" value="#1a1a2e" style="width:38px;height:38px;border:1px solid #e5e7eb;border-radius:8px;cursor:pointer;padding:2px" oninput="document.getElementById('bg-hex').value=this.value;renderAll(true)" onchange="document.getElementById('bg-hex').value=this.value;renderAll()"/>
+          <input type="text" id="bg-hex" value="#1a1a2e" style="flex:1" onchange="bgHexChange()"/>
+          <button onclick="randomColor()" style="padding:6px 10px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;cursor:pointer;font-size:12px">🔀</button>
+        </div>
+        <div class="sec-divider">Solid Palettes</div>
+        <div style="font-size:11px;font-weight:700;color:#ef4444;margin:6px 0 3px">⚡ Vivid</div>
+        <div class="palette-grid" id="pal-vivid"></div>
+        <div style="font-size:11px;font-weight:700;color:#374151;margin:6px 0 3px">🔥 Bold</div>
+        <div class="palette-grid" id="pal-bold"></div>
+        <div style="font-size:11px;font-weight:700;color:#9ca3af;margin:6px 0 3px">✨ Light</div>
+        <div class="palette-grid" id="pal-light"></div>
+        <button onclick="randomColor()" style="width:100%;padding:8px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;cursor:pointer;font-size:12px;margin-top:8px;font-family:'Poppins',sans-serif">🔀 Same Random Color (All)</button>
+        <button onclick="randomColorPerCard()" style="width:100%;padding:9px;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;margin-top:6px;font-family:'Poppins',sans-serif">🎨 Different Color Per Card</button>
+      </div>
+      <div id="bg-gradient" style="display:none">
+        <div class="color-row">
+          <label style="font-size:12px;color:#6b7280;min-width:60px">Color 1</label>
+          <input type="color" id="grad-c1" value="#7c3aed" style="width:36px;height:36px;border:1px solid #e5e7eb;border-radius:8px;cursor:pointer;padding:2px" oninput="renderAll(true)" onchange="renderAll()"/>
+        </div>
+        <div class="color-row">
+          <label style="font-size:12px;color:#6b7280;min-width:60px">Color 2</label>
+          <input type="color" id="grad-c2" value="#1a1a2e" style="width:36px;height:36px;border:1px solid #e5e7eb;border-radius:8px;cursor:pointer;padding:2px" oninput="renderAll(true)" onchange="renderAll()"/>
+        </div>
+        <label class="field-label">Angle</label>
+        <div class="slider-row">
+          <span class="slider-label">Angle (<span id="grad-angle-val">135</span>°)</span>
+          <input type="range" min="0" max="360" value="135" id="grad-angle" oninput="syncSlider('grad-angle','grad-angle-val');renderAll()"/>
+          <input type="number" min="0" max="360" value="135" id="grad-angle-num" onchange="syncNum('grad-angle','grad-angle-val',this.value);renderAll()"/>
+        </div>
+      </div>
+      <div id="bg-image" style="display:none">
+        <label class="upload-btn" for="img-upload">⬆ Upload Image(s)</label>
+        <input type="file" id="img-upload" accept="image/*" multiple style="display:none" onchange="handleImageUpload(event)"/>
+        <div id="paste-zone" style="border:1.5px dashed #a78bfa;border-radius:8px;padding:10px 12px;background:#faf5ff;margin:8px 0;cursor:pointer;" onclick="document.getElementById('paste-zone').focus()" tabindex="0">
+          <p style="font-size:12px;color:#7c3aed;font-weight:600;text-align:center">📋 Click here then Ctrl+V to paste image</p>
+          <p style="font-size:10px;color:#9ca3af;text-align:center">Pastes clipboard image directly</p>
+        </div>
+        <div class="thumb-grid" id="thumb-grid"></div>
+
+
+
+        <div id="per-card-assign-box" style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:10px 12px;margin:8px 0;display:none">
+          <p style="font-size:11px;font-weight:700;color:#166534;margin-bottom:6px">🎯 Assign image to selected card</p>
+          <p style="font-size:10px;color:#6b7280;margin-bottom:8px">Select a card from the grid, then upload or paste an image to assign it ONLY to that card.</p>
+          <p style="font-size:11px;color:#166534">Selected card: <strong id="per-card-label">None</strong></p>
+          <button onclick="clearPerCardAssign()" style="margin-top:6px;padding:4px 12px;background:#ef4444;color:#fff;border:none;border-radius:8px;font-size:11px;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:600">✕ Clear card selection</button>
+        </div>
+        <div id="unsplash-section">
+          <div class="sec-divider">Auto-fetch from Unsplash</div>
+          <div class="unsplash-row">
+            <input type="text" id="unsplash-query" placeholder="e.g. jobs, europe, doctor..."/>
+            <button class="unsplash-fetch-btn" onclick="fetchUnsplash()">Fetch</button>
+          </div>
+          <small style="font-size:10px;color:#9ca3af">Fetches relevant free images</small>
+          <div class="thumb-grid" id="unsplash-thumbs"></div>
+        </div>
+        <button class="distribute-btn" onclick="distributeImages()">🔄 Distribute Sequence</button>
+        <button onclick="autoBackgroundAll()" style="width:100%;padding:10px;background:linear-gradient(135deg,#7c3aed,#06b6d4);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;margin:6px 0;box-shadow:0 4px 16px rgba(124,58,237,.35)">✨ Auto Background (All Cards)</button>
+        <div id="auto-bg-progress" style="display:none;margin:6px 0">
+          <div style="height:4px;background:var(--border);border-radius:4px;overflow:hidden">
+            <div id="auto-bg-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#7c3aed,#06b6d4);transition:width .3s;border-radius:4px"></div>
+          </div>
+          <p id="auto-bg-status" style="font-size:11px;color:var(--text-secondary);margin-top:4px;text-align:center">Fetching images...</p>
+        </div>
+        <button class="distribute-btn" onclick="clearAllPerCardImages()" style="background:#fee2e2;color:#dc2626;margin-top:0">🗑 Clear All Per-Card Images</button>
+        <div class="sec-divider" style="margin-top:10px">Image Settings</div>
+        <div style="display:flex;gap:6px;margin:6px 0">
+          <button class="align-btn active" id="fit-cover" onclick="setFit('cover')">Cover</button>
+          <button class="align-btn" id="fit-contain" onclick="setFit('contain')">Contain</button>
+        </div>
+        <div class="check-row">
+          <label>Color Overlay</label>
+          <input type="checkbox" id="overlay-chk" onchange="toggleOverlay()"/>
+        </div>
+        <div id="overlay-settings" style="display:none">
+          <div class="color-row">
+            <label style="font-size:12px;color:#6b7280;min-width:70px">Overlay Color</label>
+            <input type="color" id="overlay-color" value="#000000" style="width:36px;height:36px;border:1px solid #e5e7eb;border-radius:8px;cursor:pointer;padding:2px" oninput="renderAll(true)" onchange="renderAll()"/>
+          </div>
+          <label class="field-label">Opacity (<span id="overlay-op-val">50</span>%)</label>
+          <div class="slider-row">
+            <input type="range" min="0" max="100" value="50" id="overlay-op" oninput="syncSlider('overlay-op','overlay-op-val');renderAll()"/>
+            <input type="number" min="0" max="100" value="50" id="overlay-op-num" onchange="syncNum('overlay-op','overlay-op-val',this.value);renderAll()"/>
+          </div>
+        </div>
+        <div class="sec-divider">Position &amp; Zoom</div>
+
+        <!-- SMART POSITION SYSTEM -->
+        <div id="smart-pos-box" style="background:linear-gradient(135deg,#f5f3ff,#ede9fe);border:1.5px solid #c4b5fd;border-radius:10px;padding:10px 12px;margin:8px 0">
+          <p style="font-size:11px;font-weight:700;color:#6d28d9;margin-bottom:8px">🎯 Smart Image Position</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px">
+            <button class="smart-pos-btn" onclick="setSmartPos('top-center')">⬆ Top Center</button>
+            <button class="smart-pos-btn" onclick="setSmartPos('center')">⊡ Center</button>
+            <button class="smart-pos-btn" onclick="setSmartPos('face-area')">👤 Face Area</button>
+            <button class="smart-pos-btn" onclick="setSmartPos('bottom-center')">⬇ Bottom Center</button>
+          </div>
+          <button onclick="autoDetectFace()" style="width:100%;padding:8px;background:linear-gradient(135deg,#7c3aed,#8b5cf6);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif">✨ Auto Detect Subject</button>
+          <p style="font-size:10px;color:#9ca3af;margin-top:5px;text-align:center">Detects face/subject and centers it</p>
+        </div>
+
+        <button onclick="resetImagePos()" style="width:100%;padding:7px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;font-size:11px;cursor:pointer;font-family:'Poppins',sans-serif;color:#6b7280;margin-bottom:6px;transition:all .2s" onmouseover="this.style.background='#fef2f2';this.style.color='#ef4444'" onmouseout="this.style.background='#fff';this.style.color='#6b7280'">↺ Reset Position</button>
+        <label class="field-label">Zoom (<span id="zoom-val">100</span>%)</label>
+        <div class="slider-row">
+          <input type="range" min="50" max="300" value="100" id="bg-zoom" oninput="syncSlider('bg-zoom','zoom-val');applyPosToSelected()"/>
+          <input type="number" min="50" max="300" value="100" id="bg-zoom-num" onchange="syncNum('bg-zoom','zoom-val',this.value);applyPosToSelected()"/>
+        </div>
+        <label class="field-label">Position X (<span id="pos-x-val">0</span>px)</label>
+        <div class="slider-row">
+          <input type="range" min="-500" max="500" value="0" id="pos-x" oninput="syncSlider('pos-x','pos-x-val');applyPosToSelected()"/>
+          <input type="number" min="-500" max="500" value="0" id="pos-x-num" onchange="syncNum('pos-x','pos-x-val',this.value);applyPosToSelected()"/>
+        </div>
+        <label class="field-label">Position Y (<span id="pos-y-val">0</span>px)</label>
+        <div class="slider-row">
+          <input type="range" min="-500" max="500" value="0" id="pos-y" oninput="syncSlider('pos-y','pos-y-val');applyPosToSelected()"/>
+          <input type="number" min="-500" max="500" value="0" id="pos-y-num" onchange="syncNum('pos-y','pos-y-val',this.value);applyPosToSelected()"/>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUB HEADLINE -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection('subhl')">
+      <svg class="section-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10"/></svg>
+      <span class="section-title">💬 Sub Headline</span>
+      <svg class="section-chevron" id="chev-subhl" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="section-body" id="body-subhl">
+      <div class="check-row">
+        <label>Enable Sub Headline</label>
+        <input type="checkbox" id="sub-enabled" onchange="renderAll()"/>
+      </div>
+      <input type="text" id="sub-text" value="Read more about" placeholder="Sub headline text..." onchange="renderAll()" oninput="renderAll(true)"/>
+      <label class="field-label">Font Size (<span id="sub-size-val">40</span>px)</label>
+      <div class="slider-row">
+        <input type="range" min="10" max="120" value="40" id="sub-size" oninput="syncSlider('sub-size','sub-size-val');renderAll()"/>
+        <input type="number" min="10" max="120" value="40" id="sub-size-num" onchange="syncNum('sub-size','sub-size-val',this.value);renderAll()"/>
+      </div>
+      <div class="color-row" style="margin-top:8px">
+        <label style="font-size:12px;color:#6b7280;min-width:80px">Text Color</label>
+        <input type="color" id="sub-color" value="#ffffff" style="width:36px;height:36px;border:1px solid #e5e7eb;border-radius:8px;cursor:pointer;padding:2px" oninput="renderAll(true)" onchange="renderAll()"/>
+      </div>
+
+      <!-- ★ FREE Y POSITION SYSTEM -->
+      <div class="sec-divider" style="margin-top:10px">Vertical Position</div>
+      <p style="font-size:10px;color:#9ca3af;margin-bottom:6px">Slider দিয়ে canvas-এ যেকোনো জায়গায় রাখুন (উপর ↔ নিচ)</p>
+
+      <!-- Visual mini-canvas indicator -->
+      <div style="background:#1a1a2e;border-radius:10px;padding:10px 16px;margin:6px 0;position:relative;height:80px;display:flex;flex-direction:column;justify-content:space-between;align-items:center">
+        <div style="font-size:9px;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;align-self:flex-start">Top</div>
+        <div id="sub-pos-indicator" style="width:80px;height:12px;background:#a78bfa;border-radius:20px;margin:2px 0;box-shadow:0 0 8px rgba(167,139,250,.6);transition:margin .15s;flex-shrink:0"></div>
+        <div style="font-size:9px;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;align-self:flex-start">Bottom</div>
+      </div>
+
+      <label class="field-label">Y Position (<span id="sub-y-val">12</span>% from top)</label>
+      <div class="slider-row">
+        <input type="range" min="-30" max="120" value="12" id="sub-y" oninput="syncSlider('sub-y','sub-y-val');updateSubPosIndicator();renderAll()"/>
+        <input type="number" min="-30" max="120" value="12" id="sub-y-num" onchange="syncNum('sub-y','sub-y-val',this.value);updateSubPosIndicator();renderAll()"/>
+      </div>
+
+      <!-- Quick position buttons -->
+      <div style="display:flex;gap:5px;margin:6px 0">
+        <button onclick="setSubQuickPos(5)" style="flex:1;padding:6px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;font-size:11px;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:600;transition:all .15s" onmouseover="this.style.background='#f5f3ff'" onmouseout="this.style.background='#fff'">⬆ Top</button>
+        <button onclick="setSubQuickPos(48)" style="flex:1;padding:6px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;font-size:11px;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:600;transition:all .15s" onmouseover="this.style.background='#f5f3ff'" onmouseout="this.style.background='#fff'">⊡ Mid</button>
+        <button onclick="setSubQuickPos(88)" style="flex:1;padding:6px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;font-size:11px;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:600;transition:all .15s" onmouseover="this.style.background='#f5f3ff'" onmouseout="this.style.background='#fff'">⬇ Bottom</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TYPOGRAPHY -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection('typo')">
+      <svg class="section-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+      <span class="section-title">✍️ Text & Copies</span>
+      <svg class="section-chevron open" id="chev-typo" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="section-body open" id="body-typo">
+      <button class="vivid-btn" onclick="applyVivid()">⚡ VIVID AUTO-STYLE (INSTANT)</button>
+      <div class="vivid-hint">Click Vivid Auto-Style to instantly give each variation a unique, high-contrast, eye-catching color combination!</div>
+      <label class="field-label">Ad Copies (One per line)</label>
+      <textarea id="ad-copies" placeholder="School Counselor Jobs For Beginners&#10;Top Divorce Lawyers With Payment Plans&#10;Work From Home Call Centers&#10;..." oninput="renderAll(true)"></textarea>
+      <label class="field-label">Text Case Converter</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">
+        <button class="align-btn" onclick="convertCase('upper')" style="font-size:11px;padding:7px 4px">AA UPPERCASE</button>
+        <button class="align-btn" onclick="convertCase('lower')" style="font-size:11px;padding:7px 4px">aa lowercase</button>
+        <button class="align-btn" onclick="convertCase('title')" style="font-size:11px;padding:7px 4px">Aa Title Case</button>
+        <button class="align-btn" onclick="convertCase('sentence')" style="font-size:11px;padding:7px 4px">Aa Sentence</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+        <div>
+          <label class="field-label">Font Family</label>
+          <select id="font-family" onchange="renderAll()">
+            <option>Poppins</option>
+            <option>Montserrat</option>
+            <option>Roboto</option>
+            <option>Open Sans</option>
+            <option>Lato</option>
+            <option>Source Sans 3</option>
+            <option>League Spartan</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Font Weight</label>
+          <select id="font-weight" onchange="renderAll()">
+            <option value="100">100 - Thin</option>
+            <option value="200">200 - ExtraLight</option>
+            <option value="300">300 - Light</option>
+            <option value="400">400 - Regular</option>
+            <option value="500">500 - Medium</option>
+            <option value="600">600 - SemiBold</option>
+            <option value="700" selected>700 - Bold</option>
+            <option value="800">800 - ExtraBold</option>
+            <option value="900">900 - Black</option>
+          </select>
+        </div>
+      </div>
+      <label class="field-label">Font Size (<span id="font-size-val">100</span>px)</label>
+      <div class="slider-row">
+        <input type="range" min="20" max="250" value="100" id="font-size" oninput="syncSlider('font-size','font-size-val');renderAll()"/>
+        <input type="number" min="20" max="250" value="100" id="font-size-num" onchange="syncNum('font-size','font-size-val',this.value);renderAll()"/>
+      </div>
+      <label class="field-label">Line Height (<span id="line-height-val">1.2</span>)</label>
+      <div class="slider-row">
+        <input type="range" min="0.8" max="3" step="0.1" value="1.2" id="line-height" oninput="syncSlider('line-height','line-height-val');renderAll()"/>
+        <input type="number" min="0.8" max="3" step="0.1" value="1.2" id="line-height-num" onchange="syncNum('line-height','line-height-val',this.value);renderAll()"/>
+      </div>
+      <div class="color-row" style="margin-top:8px">
+        <label style="font-size:12px;color:#6b7280;min-width:80px">Text Color</label>
+        <input type="color" id="text-color" value="#ffff00" style="width:36px;height:36px;border:1px solid #e5e7eb;border-radius:8px;cursor:pointer;padding:2px" oninput="renderAll(true)" onchange="renderAll()"/>
+      </div>
+      <div class="sec-divider">Highlight Settings</div>
+      <div style="font-size:11px;color:#9ca3af;margin-bottom:6px">For text in *asterisks*</div>
+      <div class="color-row">
+        <label style="font-size:12px;color:#6b7280;min-width:80px">Highlight</label>
+        <input type="color" id="highlight-color" value="#ffff00" style="width:36px;height:36px;border:1px solid #e5e7eb;border-radius:8px;cursor:pointer;padding:2px" oninput="renderAll(true)" onchange="renderAll()"/>
+      </div>
+      <label class="field-label">Highlight Style</label>
+      <div class="highlight-row">
+        <button class="hl-btn active" id="hl-text" onclick="setHighlight('text')">Text Color</button>
+        <button class="hl-btn" id="hl-box" onclick="setHighlight('box')">Box / Marker</button>
+      </div>
+      <div class="sec-divider" style="margin-top:10px">Alignment</div>
+      <div style="display:flex;gap:10px;margin-top:6px">
+        <div style="flex:1">
+          <div style="font-size:11px;color:#6b7280;margin-bottom:4px">Horizontal</div>
+          <div class="align-group">
+            <button class="align-btn" id="h-left" onclick="setHAlign('left')">≡</button>
+            <button class="align-btn active" id="h-center" onclick="setHAlign('center')">≡</button>
+            <button class="align-btn" id="h-right" onclick="setHAlign('right')">≡</button>
+          </div>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:11px;color:#6b7280;margin-bottom:4px">Vertical</div>
+          <div class="align-group">
+            <button class="align-btn" id="v-top" onclick="setVAlign('top')">⊤</button>
+            <button class="align-btn active" id="v-mid" onclick="setVAlign('middle')">⊡</button>
+            <button class="align-btn" id="v-bot" onclick="setVAlign('bottom')">⊥</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHEETS & CSV -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection('sheets')">
+      <svg class="section-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+      <span class="section-title">📊 Import CSV / Sheets</span>
+      <svg class="section-chevron" id="chev-sheets" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="section-body" id="body-sheets">
+      <p style="font-size:12px;color:#6b7280;margin-bottom:10px;line-height:1.6">Import multiple rows of ad copy variations from a Google Sheet URL or a local CSV.</p>
+      <div class="sync-box">
+        <h4>SYNC WITH GOOGLE SHEETS</h4>
+        <p>1. Share your Google Sheet as <strong>"Anyone with the link can view"</strong>.<br/>2. Paste the spreadsheet's browser URL below:</p>
+        <input type="url" id="sheets-url" placeholder="https://docs.google.com/spreadsheets/d..." style="margin-bottom:8px"/>
+        <button class="sync-btn" onclick="syncSheets()">Sync</button>
+      </div>
+      <div class="csv-drop" id="csv-drop" onclick="document.getElementById('csv-input').click()" ondragover="event.preventDefault()" ondrop="handleCSVDrop(event)">
+        <p>Drop .csv file here or click to browse</p>
+        <small>Standard CSV files parsed instantly offline</small>
+      </div>
+      <input type="file" id="csv-input" accept=".csv" style="display:none" onchange="handleCSV(event)"/>
+    </div>
+  </div>
+
+  <!-- EFFECTS -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection('effects')">
+      <svg class="section-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      <span class="section-title">✨ Text Effects</span>
+      <svg class="section-chevron" id="chev-effects" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="section-body" id="body-effects">
+      <div class="check-row">
+        <label style="font-weight:600">Text Outline</label>
+        <input type="checkbox" id="outline-chk" onchange="renderAll()"/>
+      </div>
+      <label class="field-label">Outline Width (<span id="outline-w-val">4</span>px)</label>
+      <div class="slider-row">
+        <input type="range" min="0" max="20" value="4" id="outline-w" oninput="syncSlider('outline-w','outline-w-val');renderAll()"/>
+        <input type="number" min="0" max="20" value="4" id="outline-w-num" onchange="syncNum('outline-w','outline-w-val',this.value);renderAll()"/>
+      </div>
+      <div class="color-row">
+        <label style="font-size:12px;color:#6b7280;min-width:80px">Outline Color</label>
+        <input type="color" id="outline-color" value="#000000" style="width:36px;height:36px;border:1px solid #e5e7eb;border-radius:8px;cursor:pointer;padding:2px" oninput="renderAll(true)" onchange="renderAll()"/>
+      </div>
+      <div style="height:12px"></div>
+      <div class="check-row">
+        <label style="font-weight:600">Text Shadow</label>
+        <input type="checkbox" id="shadow-chk" onchange="renderAll()"/>
+      </div>
+      <div class="color-row">
+        <label style="font-size:12px;color:#6b7280;min-width:80px">Shadow Color</label>
+        <input type="color" id="shadow-color" value="#000000" style="width:36px;height:36px;border:1px solid #e5e7eb;border-radius:8px;cursor:pointer;padding:2px" oninput="renderAll(true)" onchange="renderAll()"/>
+      </div>
+      <label class="field-label">Blur (<span id="shadow-blur-val">5</span>px)</label>
+      <div class="slider-row">
+        <input type="range" min="0" max="40" value="5" id="shadow-blur" oninput="syncSlider('shadow-blur','shadow-blur-val');renderAll()"/>
+        <input type="number" min="0" max="40" value="5" id="shadow-blur-num" onchange="syncNum('shadow-blur','shadow-blur-val',this.value);renderAll()"/>
+      </div>
+      <label class="field-label">Offset X (<span id="shadow-ox-val">3</span>px)</label>
+      <div class="slider-row">
+        <input type="range" min="-30" max="30" value="3" id="shadow-ox" oninput="syncSlider('shadow-ox','shadow-ox-val');renderAll()"/>
+        <input type="number" min="-30" max="30" value="3" id="shadow-ox-num" onchange="syncNum('shadow-ox','shadow-ox-val',this.value);renderAll()"/>
+      </div>
+      <label class="field-label">Offset Y (<span id="shadow-oy-val">3</span>px)</label>
+      <div class="slider-row">
+        <input type="range" min="-30" max="30" value="3" id="shadow-oy" oninput="syncSlider('shadow-oy','shadow-oy-val');renderAll()"/>
+        <input type="number" min="-30" max="30" value="3" id="shadow-oy-num" onchange="syncNum('shadow-oy','shadow-oy-val',this.value);renderAll()"/>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLAG / LOGO -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection('flag')">
+      <span class="section-icon">🏳️</span>
+      <span class="section-title">FLAG / LOGO</span>
+      <svg class="section-chevron" id="chev-flag" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="section-body" id="body-flag">
+      <div class="check-row">
+        <label>Enable Flag</label>
+        <input type="checkbox" id="flag-enabled" onchange="renderAll()"/>
+      </div>
+      <div style="background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.3);border-radius:8px;padding:8px 10px;margin:6px 0">
+        <p style="font-size:11px;color:#a78bfa;line-height:1.5">💡 <strong>Tip:</strong> Card select করে flag choose করলে শুধু সেই card-এ যাবে। Select ছাড়া choose করলে সব card-এ যাবে।</p>
+      </div>
+
+      <label class="field-label">Search Country</label>
+      <div style="display:flex;gap:6px;margin-bottom:8px">
+        <input type="text" id="flag-search" placeholder="e.g. Canada, Germany, Japan..." oninput="searchFlag()"/>
+      </div>
+      <div id="flag-results" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;max-height:180px;overflow-y:auto"></div>
+
+      <div id="flag-selected-preview" style="display:none;margin:8px 0;padding:10px;background:var(--bg-input);border-radius:8px;text-align:center">
+        <span id="flag-selected-emoji" style="font-size:36px"></span>
+        <p id="flag-selected-name" style="font-size:11px;color:var(--text-secondary);margin-top:4px"></p>
+        <button onclick="clearFlag()" style="font-size:10px;color:#ef4444;background:none;border:none;cursor:pointer;margin-top:4px">✕ Remove</button>
+      </div>
+
+      <div class="sec-divider">Size & Position</div>
+      <label class="field-label">Size (<span id="flag-size-val">80</span>px)</label>
+      <div class="slider-row">
+        <input type="range" min="20" max="300" value="80" id="flag-size" oninput="syncSlider('flag-size','flag-size-val');renderAll()"/>
+        <input type="number" min="20" max="300" value="80" id="flag-size-num" onchange="syncNum('flag-size','flag-size-val',this.value);renderAll()"/>
+      </div>
+
+      <label class="field-label">Vertical Position (<span id="flag-y-val">15</span>%)</label>
+      <div class="slider-row">
+        <input type="range" min="0" max="100" value="15" id="flag-y" oninput="syncSlider('flag-y','flag-y-val');renderAll()"/>
+        <input type="number" min="0" max="100" value="15" id="flag-y-num" onchange="syncNum('flag-y','flag-y-val',this.value);renderAll()"/>
+      </div>
+
+      <label class="field-label">Horizontal Position</label>
+      <div class="align-group" style="margin:6px 0">
+        <button class="align-btn active" id="flag-h-left" onclick="setFlagAlign('left')">Left</button>
+        <button class="align-btn" id="flag-h-center" onclick="setFlagAlign('center')">Center</button>
+        <button class="align-btn" id="flag-h-right" onclick="setFlagAlign('right')">Right</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESCRIPTION TEXT -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection('desc')">
+      <svg class="section-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+      <span class="section-title">DESCRIPTION TEXT</span>
+      <svg class="section-chevron" id="chev-desc" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="section-body" id="body-desc">
+      <div class="check-row">
+        <label>Enable Description</label>
+        <input type="checkbox" id="desc-enabled" onchange="renderAll()"/>
+      </div>
+      <label class="field-label">Description Text</label>
+      <textarea id="desc-text" rows="3" placeholder="Types of Jobs Commonly Pursued by Seniors..." oninput="renderAll()" style="min-height:70px"></textarea>
+      <label class="field-label">Font Size (<span id="desc-size-val">32</span>px)</label>
+      <div class="slider-row">
+        <input type="range" min="10" max="120" value="32" id="desc-size" oninput="syncSlider('desc-size','desc-size-val');renderAll()"/>
+        <input type="number" min="10" max="120" value="32" id="desc-size-num" onchange="syncNum('desc-size','desc-size-val',this.value);renderAll()"/>
+      </div>
+      <div class="color-row" style="margin-top:8px">
+        <label style="font-size:12px;color:var(--text-secondary);min-width:80px">Text Color</label>
+        <input type="color" id="desc-color" value="#ffffff" style="width:36px;height:36px;border:1px solid var(--border);border-radius:8px;cursor:pointer;padding:2px" onchange="renderAll()"/>
+      </div>
+      <div class="sec-divider">Background Box</div>
+      <div class="check-row">
+        <label>Show Background Box</label>
+        <input type="checkbox" id="desc-box-enabled" onchange="renderAll()"/>
+      </div>
+      <div class="color-row">
+        <label style="font-size:12px;color:var(--text-secondary);min-width:80px">Box Color</label>
+        <input type="color" id="desc-box-color" value="#ffffff" style="width:36px;height:36px;border:1px solid var(--border);border-radius:8px;cursor:pointer;padding:2px" onchange="renderAll()"/>
+      </div>
+      <label class="field-label">Box Opacity (<span id="desc-box-op-val">80</span>%)</label>
+      <div class="slider-row">
+        <input type="range" min="0" max="100" value="80" id="desc-box-op" oninput="syncSlider('desc-box-op','desc-box-op-val');renderAll()"/>
+        <input type="number" min="0" max="100" value="80" id="desc-box-op-num" onchange="syncNum('desc-box-op','desc-box-op-op-val',this.value);renderAll()"/>
+      </div>
+      <label class="field-label">Box Padding (<span id="desc-pad-val">20</span>px)</label>
+      <div class="slider-row">
+        <input type="range" min="0" max="80" value="20" id="desc-pad" oninput="syncSlider('desc-pad','desc-pad-val');renderAll()"/>
+        <input type="number" min="0" max="80" value="20" id="desc-pad-num" onchange="syncNum('desc-pad','desc-pad-val',this.value);renderAll()"/>
+      </div>
+      <label class="field-label">Border (<span id="desc-border-val">0</span>px)</label>
+      <div class="slider-row">
+        <input type="range" min="0" max="20" value="0" id="desc-border" oninput="syncSlider('desc-border','desc-border-val');renderAll()"/>
+        <input type="number" min="0" max="20" value="0" id="desc-border-num" onchange="syncNum('desc-border','desc-border-val',this.value);renderAll()"/>
+      </div>
+      <div class="color-row">
+        <label style="font-size:12px;color:var(--text-secondary);min-width:80px">Border Color</label>
+        <input type="color" id="desc-border-color" value="#ff0000" style="width:36px;height:36px;border:1px solid var(--border);border-radius:8px;cursor:pointer;padding:2px" onchange="renderAll()"/>
+      </div>
+      <label class="field-label">Font Weight</label>
+      <select id="desc-weight" onchange="renderAll()">
+        <option value="300">300 - Light</option>
+        <option value="400" selected>400 - Regular</option>
+        <option value="600">600 - SemiBold</option>
+        <option value="700">700 - Bold</option>
+        <option value="800">800 - ExtraBold</option>
+      </select>
+      <div class="sec-divider" style="margin-top:12px">Position</div>
+      <label class="field-label">Vertical Position (<span id="desc-y-val">50</span>%)</label>
+      <div class="slider-row">
+        <input type="range" min="0" max="100" value="50" id="desc-y" oninput="syncSlider('desc-y','desc-y-val');renderAll()"/>
+        <input type="number" min="0" max="100" value="50" id="desc-y-num" onchange="syncNum('desc-y','desc-y-val',this.value);renderAll()"/>
+      </div>
+      <small style="font-size:10px;color:var(--text-muted)">0% = top · 50% = middle · 100% = bottom</small>
+      <label class="field-label" style="margin-top:10px">Horizontal Align</label>
+      <div class="align-group">
+        <button class="align-btn" id="desc-h-left" onclick="setDescAlign('left')">≡</button>
+        <button class="align-btn active" id="desc-h-center" onclick="setDescAlign('center')">≡</button>
+        <button class="align-btn" id="desc-h-right" onclick="setDescAlign('right')">≡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection('cta')">
+      <svg class="section-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      <span class="section-title">🔘 CTA Button</span>
+      <svg class="section-chevron open" id="chev-cta" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="section-body open" id="body-cta">
+      <div class="check-row">
+        <label>Enable CTA</label>
+        <input type="checkbox" id="cta-enabled" checked onchange="renderAll()"/>
+      </div>
+      <input type="text" id="cta-text" value="Learn More" onchange="renderAll()" oninput="renderAll(true)"/>
+      <div class="sec-divider">Button Shape</div>
+      <div class="shape-grid" id="shape-grid">
+        <button class="shape-btn active" id="shape-pill" onclick="setCTAShape('pill')">💊 Pill</button>
+        <button class="shape-btn" id="shape-sharp" onclick="setCTAShape('sharp')">▬ Sharp</button>
+        <button class="shape-btn" id="shape-soft" onclick="setCTAShape('soft')">▭ Soft</button>
+        <button class="shape-btn" id="shape-angled" onclick="setCTAShape('angled')">⬡ Angled</button>
+        <button class="shape-btn" id="shape-arrow" onclick="setCTAShape('arrow')">➤ Arrow</button>
+        <button class="shape-btn" id="shape-ribbon" onclick="setCTAShape('ribbon')">🎀 Ribbon</button>
+        <button class="shape-btn" id="shape-hexagon" onclick="setCTAShape('hexagon')">⬡ Hex</button>
+        <button class="shape-btn" id="shape-notch" onclick="setCTAShape('notch')">✂ Notch</button>
+      </div>
+      <div class="sec-divider">Button Position</div>
+      <div style="background:#1a1a2e;border-radius:10px;padding:12px 16px;margin:8px 0;position:relative">
+        <div style="display:flex;flex-direction:column;gap:4px;align-items:center">
+          <div style="font-size:9px;color:#6b7280;text-transform:uppercase;letter-spacing:.08em">Top</div>
+          <div id="cta-pos-indicator" style="width:70px;height:12px;background:#ef4444;border-radius:20px;margin:4px 0;box-shadow:0 0 8px rgba(239,68,68,.6);transition:margin .15s"></div>
+          <div style="font-size:9px;color:#6b7280;text-transform:uppercase;letter-spacing:.08em">Bottom</div>
+        </div>
+      </div>
+      <label class="field-label">Vertical Position (<span id="cta-y-val">88</span>% from top)</label>
+      <div class="slider-row">
+        <input type="range" min="-30" max="120" value="88" id="cta-y" oninput="syncSlider('cta-y','cta-y-val');updateCTAPosIndicator();renderAll()"/>
+        <input type="number" min="-30" max="120" value="88" id="cta-y-num" onchange="syncNum('cta-y','cta-y-val',this.value);updateCTAPosIndicator();renderAll()"/>
+      </div>
+      <div style="display:flex;gap:5px;margin:6px 0">
+        <button onclick="setCTAQuickPos(12)" style="flex:1;padding:6px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;font-size:11px;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:600;transition:all .15s" onmouseover="this.style.background='#f5f3ff'" onmouseout="this.style.background='#fff'">⬆ Top</button>
+        <button onclick="setCTAQuickPos(50)" style="flex:1;padding:6px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;font-size:11px;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:600;transition:all .15s" onmouseover="this.style.background='#f5f3ff'" onmouseout="this.style.background='#fff'">⊡ Mid</button>
+        <button onclick="setCTAQuickPos(88)" style="flex:1;padding:6px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;font-size:11px;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:600;transition:all .15s" onmouseover="this.style.background='#f5f3ff'" onmouseout="this.style.background='#fff'">⬇ Bottom</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+        <div>
+          <label class="field-label">Font Weight</label>
+          <select id="cta-weight" onchange="renderAll()">
+            <option value="300">300 - Light</option>
+            <option value="400" selected>400 - Regular</option>
+            <option value="600">600 - SemiBold</option>
+            <option value="700">700 - Bold</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Corner Radius (<span id="cta-radius-val">30</span>px)</label>
+          <div class="slider-row" style="margin:4px 0">
+            <input type="range" min="0" max="60" value="30" id="cta-radius" oninput="syncSlider('cta-radius','cta-radius-val');renderAll()"/>
+            <input type="number" min="0" max="60" value="30" id="cta-radius-num" onchange="syncNum('cta-radius','cta-radius-val',this.value);renderAll()"/>
+          </div>
+        </div>
+      </div>
+      <label class="field-label">Horiz Padding (<span id="cta-px-val">70</span>px)</label>
+      <div class="slider-row">
+        <input type="range" min="10" max="200" value="70" id="cta-px" oninput="syncSlider('cta-px','cta-px-val');renderAll()"/>
+        <input type="number" min="10" max="200" value="70" id="cta-px-num" onchange="syncNum('cta-px','cta-px-val',this.value);renderAll()"/>
+      </div>
+      <label class="field-label">Vert Padding (<span id="cta-py-val">20</span>px)</label>
+      <div class="slider-row">
+        <input type="range" min="5" max="80" value="20" id="cta-py" oninput="syncSlider('cta-py','cta-py-val');renderAll()"/>
+        <input type="number" min="5" max="80" value="20" id="cta-py-num" onchange="syncNum('cta-py','cta-py-val',this.value);renderAll()"/>
+      </div>
+      <label class="field-label">Font Size (<span id="cta-size-val">40</span>px)</label>
+      <div class="slider-row">
+        <input type="range" min="12" max="120" value="40" id="cta-size" oninput="syncSlider('cta-size','cta-size-val');renderAll()"/>
+        <input type="number" min="12" max="120" value="40" id="cta-size-num" onchange="syncNum('cta-size','cta-size-val',this.value);renderAll()"/>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:8px">
+        <div class="color-row" style="flex:1">
+          <label style="font-size:12px;color:#6b7280;min-width:70px">Text Color</label>
+          <input type="color" id="cta-text-color" value="#ffffff" style="width:36px;height:36px;border:1px solid #e5e7eb;border-radius:8px;cursor:pointer;padding:2px" oninput="renderAll(true)" onchange="renderAll()"/>
+        </div>
+        <div class="color-row" style="flex:1">
+          <label style="font-size:12px;color:#6b7280;min-width:60px">BG Color</label>
+          <input type="color" id="cta-bg-color" value="#ef4444" style="width:36px;height:36px;border:1px solid #e5e7eb;border-radius:8px;cursor:pointer;padding:2px" oninput="renderAll(true)" onchange="renderAll()"/>
+        </div>
+      </div>
+      <div class="check-row">
+        <label>Transparent Background</label>
+        <input type="checkbox" id="cta-transparent" onchange="renderAll()"/>
+      </div>
+      <div class="check-row">
+        <label>Underline Text</label>
+        <input type="checkbox" id="cta-underline" onchange="renderAll()"/>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PREVIEW MODAL -->
+<div id="preview-modal">
+  <div class="modal-bar">
+    <button class="modal-close" onclick="closePreviewModal()" title="Close (Esc)">✕</button>
+    <span class="modal-title" id="modal-title"></span>
+    <div style="display:flex;gap:8px">
+      <button class="modal-nav-btn" onclick="navigateModal(-1)" title="Previous">◀</button>
+      <button class="modal-nav-btn" onclick="navigateModal(1)" title="Next">▶</button>
+    </div>
+    <button class="modal-dl-btn" id="modal-dl-btn" onclick="downloadModalCard()">⬇ Download This</button>
+  </div>
+  <canvas id="modal-canvas"></canvas>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="assign-banner">
+    <span>🎯 Image Assign Mode: Next upload/paste will go ONLY to the selected card</span>
+    <button onclick="clearPerCardAssign()">✕ Exit Assign Mode</button>
+  </div>
+  <div id="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <h2 id="variation-count">Ad Variations (0 selected)</h2>
+      <span id="pos-hint" style="display:none;font-size:11px;background:rgba(124,58,237,.15);color:#a78bfa;padding:3px 10px;border-radius:20px;border:1px solid rgba(124,58,237,.3)">📍 Sliders → selected card only</span>
+    </div>
+    <div class="topbar-right">
+      <button class="select-all-btn" onclick="selectAll()">⊙ Select All</button>
+      <button class="download-btn" id="dl-btn" disabled onclick="downloadSelected()">⬇ Download Selected <span style="font-size:10px;opacity:.8;background:rgba(255,255,255,.2);padding:1px 6px;border-radius:8px;margin-left:4px">4K</span></button>
+    </div>
+  </div>
+  <div id="canvas-grid">
+    <div class="empty-state">
+      <h3>No creatives yet</h3>
+      <p>Paste your ad headlines in the<br/><strong>Typography → Ad Copies</strong> box<br/>to generate bulk creatives instantly.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const UNSPLASH_KEY = 'SU08lZbPSoug61KeOcz2nOOW5Di_auXClQeNRDPyD8Y';
+
+let state = {
+  size: 'square',
+  bgTab: 'solid',
+  bgColor: '#1a1a2e',
+  gradC1: '#7c3aed', gradC2: '#1a1a2e', gradAngle: 135,
+  images: [],
+  distributedImages: {},
+  imgFit: 'cover',
+  overlay: false, overlayColor: '#000000', overlayOp: 50,
+  zoom: 100, posX: 0, posY: 0,
+  subEnabled: false, subText: 'Read more about', subSize: 40, subColor: '#ffffff', subY: 12,
+  fontFamily: 'Poppins', fontWeight: '700', fontSize: 100, lineHeight: 1.2,
+  textColor: '#ffff00', highlightColor: '#ffff00', highlightStyle: 'text',
+  hAlign: 'center', vAlign: 'middle',
+  outlineEnabled: false, outlineWidth: 4, outlineColor: '#000000',
+  shadowEnabled: false, shadowColor: '#000000', shadowBlur: 5, shadowOx: 3, shadowOy: 3,
+  ctaEnabled: true, ctaText: 'Learn More', ctaWeight: '400', ctaRadius: 30,
+  ctaPx: 70, ctaPy: 20, ctaSize: 40, ctaTextColor: '#ffffff', ctaBgColor: '#ef4444',
+  ctaTransparent: false, ctaUnderline: false,
+  ctaShape: 'pill',
+  ctaY: 88,
+  selected: new Set(),
+  presets: [],
+  perCardImages: {},
+  perCardAssignTarget: null,
+  perCardBgColors: {},
+  vividPerLine: {},
+  dragMode: false,
+  perCardPos: {},      // {cardIdx: {x, y, zoom}}
+  dragTargetIdx: null, // which card is being dragged
+  perCardFlag: {}      // {cardIdx: {code, name, url}} or null
+};
+
+// ★ IMAGE DRAG STATE (canvas-level panning)
+let imgDragState = {
+  active: false,
+  startX: 0, startY: 0,
+  startPosX: 0, startPosY: 0
+};
+
+function setCTAShape(shape){
+  state.ctaShape = shape;
+  document.querySelectorAll('.shape-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('shape-'+shape).classList.add('active');
+  renderAll();
+}
+
+function setCTAQuickPos(val){
+  document.getElementById('cta-y').value = val;
+  document.getElementById('cta-y-num').value = val;
+  document.getElementById('cta-y-val').textContent = val;
+  updateCTAPosIndicator();
+  renderAll();
+}
+
+function updateCTAPosIndicator(){
+  const val = parseInt(document.getElementById('cta-y').value);
+  const indicator = document.getElementById('cta-pos-indicator');
+  if(!indicator) return;
+  const pct = (val - 10) / (97 - 10);
+  const maxMargin = 40;
+  indicator.style.marginTop = Math.round(pct * maxMargin) + 'px';
+}
+
+function drawCTAShape(ctx, shape, x, y, w, h, r, fill, stroke, strokeW){
+  ctx.beginPath();
+  switch(shape){
+    case 'pill':
+      var pr = h / 2;
+      ctx.moveTo(x + pr, y);
+      ctx.lineTo(x + w - pr, y);
+      ctx.arc(x + w - pr, y + pr, pr, -Math.PI/2, Math.PI/2);
+      ctx.lineTo(x + pr, y + h);
+      ctx.arc(x + pr, y + pr, pr, Math.PI/2, -Math.PI/2);
+      ctx.closePath();
+      break;
+    case 'sharp':
+      ctx.rect(x, y, w, h);
+      break;
+    case 'soft':
+      roundRectPath(ctx, x, y, w, h, Math.min(12, h*0.2));
+      break;
+    case 'angled':
+      var slant = h * 0.35;
+      ctx.moveTo(x + slant, y);
+      ctx.lineTo(x + w, y);
+      ctx.lineTo(x + w - slant, y + h);
+      ctx.lineTo(x, y + h);
+      ctx.closePath();
+      break;
+    case 'arrow':
+      var ah = h * 0.4;
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + w - ah, y);
+      ctx.lineTo(x + w, y + h/2);
+      ctx.lineTo(x + w - ah, y + h);
+      ctx.lineTo(x, y + h);
+      ctx.closePath();
+      break;
+    case 'ribbon':
+      var notch = h * 0.3;
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + w, y);
+      ctx.lineTo(x + w, y + h);
+      ctx.lineTo(x, y + h);
+      ctx.lineTo(x + notch, y + h/2);
+      ctx.closePath();
+      break;
+    case 'hexagon':
+      var hx = h * 0.5;
+      ctx.moveTo(x + hx, y);
+      ctx.lineTo(x + w - hx, y);
+      ctx.lineTo(x + w, y + h/2);
+      ctx.lineTo(x + w - hx, y + h);
+      ctx.lineTo(x + hx, y + h);
+      ctx.lineTo(x, y + h/2);
+      ctx.closePath();
+      break;
+    case 'notch':
+      var nc = h * 0.25;
+      ctx.moveTo(x + nc, y);
+      ctx.lineTo(x + w - nc, y);
+      ctx.lineTo(x + w, y + nc);
+      ctx.lineTo(x + w, y + h - nc);
+      ctx.lineTo(x + w - nc, y + h);
+      ctx.lineTo(x + nc, y + h);
+      ctx.lineTo(x, y + h - nc);
+      ctx.lineTo(x, y + nc);
+      ctx.closePath();
+      break;
+    default:
+      roundRectPath(ctx, x, y, w, h, r);
+  }
+  if(fill){ ctx.fillStyle = fill; ctx.fill(); }
+  if(stroke && strokeW){ ctx.strokeStyle = stroke; ctx.lineWidth = strokeW; ctx.stroke(); }
+}
+
+function roundRectPath(ctx, x, y, w, h, r){
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+}
+
+const VIVID_COLORS = ['#ff0055','#ff6600','#ffcc00','#00ff88','#00ccff','#cc00ff','#ff3300','#00ffcc','#ff0099','#33ff00'];
+const BOLD_COLORS = ['#dc2626','#1e3a8a','#065f46','#581c87','#7c2d12','#0c1445','#1a1a1a','#0f4c5c','#3b1f0a','#1c2756'];
+const LIGHT_COLORS = ['#fef2f2','#eff6ff','#f0fdf4','#faf5ff','#fff7ed','#f0f9ff','#fefce8','#fdf4ff','#f0fdfa','#fff1f2'];
+
+function initPalettes(){
+  ['pal-vivid','pal-bold','pal-light'].forEach((id,i)=>{
+    const colors = [VIVID_COLORS,BOLD_COLORS,LIGHT_COLORS][i];
+    const el = document.getElementById(id);
+    el.innerHTML = colors.map(c=>`<div class="palette-swatch" style="background:${c}" onclick="setBgColor('${c}')"></div>`).join('');
+  });
+}
+
+function setBgColor(c){
+  state.bgColor = c;
+  state.perCardBgColors = {};
+  document.getElementById('bg-color').value = c;
+  document.getElementById('bg-hex').value = c;
+  renderAll(true);
+}
+
+function v(id){return document.getElementById(id).value}
+function chk(id){return document.getElementById(id).checked}
+function syncSlider(sliderId, labelId){
+  const val = document.getElementById(sliderId).value;
+  document.getElementById(labelId).textContent = val;
+  document.getElementById(sliderId+'-num').value = val;
+}
+function syncNum(sliderId, labelId, val){
+  document.getElementById(sliderId).value = val;
+  document.getElementById(labelId).textContent = val;
+}
+
+function convertCase(type){
+  const ta = document.getElementById('ad-copies');
+  const lines = ta.value.split('\n');
+  const converted = lines.map(line => {
+    if(!line.trim()) return line;
+    switch(type){
+      case 'upper': return line.toUpperCase();
+      case 'lower': return line.toLowerCase();
+      case 'title': return line.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+      case 'sentence': return line.charAt(0).toUpperCase() + line.slice(1).toLowerCase();
+      default: return line;
+    }
+  });
+  ta.value = converted.join('\n');
+  renderAll();
+}
+
+document.addEventListener('paste', function(e){
+  const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+  for(const item of items){
+    if(item.type.indexOf('image') !== -1){
+      const blob = item.getAsFile();
+      const url = URL.createObjectURL(blob);
+      state.images.push({url, name: 'pasted-' + Date.now()});
+      if(state.perCardAssignTarget !== null && state.perCardAssignTarget !== undefined){
+        state.perCardImages[state.perCardAssignTarget] = url;
+        state.distributedImages = {};
+      } else {
+        state.selectedImage = state.images.length - 1;
+      }
+      setBgTab('image');
+      renderThumbs();
+      renderAll(true);
+      break;
+    }
+  }
+});
+
+function getImageForIndex(i){
+  // 1. Per-card image (auto bg or manually assigned) — url or object
+  if(state.perCardImages && state.perCardImages[i]){
+    const v = state.perCardImages[i];
+    return typeof v === 'string' ? v : v.url || null;
+  }
+  // 2. Distributed sequence
+  if(state.distributedImages && Object.keys(state.distributedImages).length > 0){
+    return state.distributedImages[i] ? state.distributedImages[i].url : null;
+  }
+  // 3. Selected/first uploaded image
+  if(state.images.length > 0){
+    const idx = state.selectedImage !== undefined ? state.selectedImage : 0;
+    return state.images[idx]?.url || null;
+  }
+  return null;
+}
+
+function setPerCardAssignTarget(idx){
+  state.perCardAssignTarget = idx;
+  const label = document.getElementById('per-card-label');
+  const box = document.getElementById('per-card-assign-box');
+  const banner = document.getElementById('assign-banner');
+  if(idx !== null && idx !== undefined){
+    const copies = v('ad-copies').trim().split('\n').filter(l=>l.trim());
+    const name = copies[idx] ? copies[idx].slice(0,35) : `Card #${idx+1}`;
+    if(label) label.textContent = `#${idx+1}: ${name}`;
+    if(box) box.style.display = 'block';
+    if(banner) banner.classList.add('active');
+  } else {
+    if(label) label.textContent = 'None';
+    if(box) box.style.display = 'none';
+    if(banner) banner.classList.remove('active');
+  }
+}
+
+function clearPerCardAssign(){
+  state.perCardAssignTarget = null;
+  setPerCardAssignTarget(null);
+}
+
+function clearAllPerCardImages(){
+  state.perCardImages = {};
+  state.distributedImages = {};
+  state.selectedImage = state.images.length > 0 ? 0 : undefined;
+  clearPerCardAssign();
+  renderAll();
+}
+
+function handleImageUpload(e){
+  const files = Array.from(e.target.files);
+  files.forEach(f=>{
+    const url = URL.createObjectURL(f);
+    state.images.push({url, name: f.name});
+    if(state.perCardAssignTarget !== null && state.perCardAssignTarget !== undefined){
+      state.perCardImages[state.perCardAssignTarget] = url;
+      state.distributedImages = {};
+    } else {
+      state.selectedImage = state.images.length - 1;
+    }
+  });
+  renderThumbs();
+  renderAll();
+}
+
+// ★ ALWAYS-VISIBLE DELETE BUTTON in thumbnail grid
+function renderThumbs(){
+  const grid = document.getElementById('thumb-grid');
+  grid.innerHTML = state.images.map((img,i)=>`
+    <div class="thumb-wrap">
+      <img class="thumb ${state.selectedImage===i?'selected':''}" src="${img.url}" onclick="assignOrSelectImage(${i})" title="${img.name}"/>
+      <div class="thumb-del" onclick="deleteImage(${i})" title="Delete image">✕</div>
+    </div>
+  `).join('');
+}
+
+function assignOrSelectImage(i){
+  if(state.perCardAssignTarget !== null && state.perCardAssignTarget !== undefined){
+    state.perCardImages[state.perCardAssignTarget] = state.images[i].url;
+    state.distributedImages = {};
+    renderAll();
+    return;
+  }
+  state.selectedImage = i;
+  renderThumbs();
+  renderAll();
+}
+
+function distributeImages(){
+  state.perCardImages = {};
+  const copies = v('ad-copies').trim().split('\n').filter(l=>l.trim());
+  state.distributedImages = {};
+  copies.forEach((_,i)=>{
+    if(state.images.length > 0){
+      state.distributedImages[i] = state.images[i % state.images.length];
+    }
+  });
+  clearPerCardAssign();
+  renderAll();
+}
+
+// ★ DELETE IMAGE - improved with index fix
+function deleteImage(i){
+  const removedUrl = state.images[i].url;
+  state.images.splice(i, 1);
+  if(state.selectedImage === i) state.selectedImage = state.images.length > 0 ? 0 : undefined;
+  else if(state.selectedImage > i) state.selectedImage--;
+  Object.keys(state.perCardImages).forEach(k=>{
+    if(state.perCardImages[k] === removedUrl) delete state.perCardImages[k];
+  });
+  Object.keys(state.distributedImages).forEach(k=>{
+    if(state.distributedImages[k]?.url === removedUrl) delete state.distributedImages[k];
+  });
+  renderThumbs();
+  renderAll();
+}
+
+function toggleSection(id){
+  const body = document.getElementById('body-'+id);
+  const chev = document.getElementById('chev-'+id);
+  body.classList.toggle('open');
+  chev.classList.toggle('open');
+}
+
+function setBgTab(tab){
+  state.bgTab = tab;
+  ['solid','gradient','image'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+    document.getElementById('bg-'+t).style.display = t===tab?'block':'none';
+  });
+  renderAll();
+}
+
+function updateCustomSizeLabel(){
+  const w = document.getElementById('custom-w').value || 1080;
+  const h = document.getElementById('custom-h').value || 1080;
+  const badge = document.getElementById('custom-size-badge');
+  if(badge) badge.textContent = `${w} × ${h} px`;
+  const customSmall = document.querySelector('#sz-custom small');
+  if(customSmall) customSmall.textContent = `${w}×${h}`;
+}
+
+function setSize(s){
+  state.size = s;
+  ['square','vertical','custom'].forEach(sz=>{
+    document.getElementById('sz-'+sz).classList.toggle('active', sz===s);
+    document.getElementById('chk-'+sz).checked = sz===s;
+  });
+  document.getElementById('custom-size-row').style.display = s==='custom'?'flex':'none';
+  renderAll();
+}
+
+function getCanvasSize(){
+  if(state.size==='square') return {w:1080,h:1080};
+  if(state.size==='vertical') return {w:1080,h:1350};
+  return {w:parseInt(v('custom-w'))||1080, h:parseInt(v('custom-h'))||1080};
+}
+
+// 4K download size — 2x of base size
+function getDownloadSize(){
+  const base = getCanvasSize();
+  return {w: base.w * 2, h: base.h * 2}; // 2160x2160 for square, 2160x2700 for vertical
+}
+
+function setFit(f){
+  state.imgFit = f;
+  document.getElementById('fit-cover').classList.toggle('active', f==='cover');
+  document.getElementById('fit-contain').classList.toggle('active', f==='contain');
+  renderAll();
+}
+
+function toggleOverlay(){
+  state.overlay = chk('overlay-chk');
+  document.getElementById('overlay-settings').style.display = state.overlay?'block':'none';
+  renderAll();
+}
+
+function setSubQuickPos(val){
+  document.getElementById('sub-y').value = val;
+  document.getElementById('sub-y-num').value = val;
+  document.getElementById('sub-y-val').textContent = val;
+  updateSubPosIndicator();
+  renderAll();
+}
+
+function updateSubPosIndicator(){
+  const val = parseInt(document.getElementById('sub-y').value);
+  const indicator = document.getElementById('sub-pos-indicator');
+  if(!indicator) return;
+  const pct = (val - 2) / (95 - 2);
+  const maxMargin = 30;
+  indicator.style.marginTop = Math.round(pct * maxMargin) + 'px';
+}
+
+function setSubPos(p){
+  state.subPos = p;
+  document.getElementById('subpos-above').classList.toggle('active', p==='above');
+  document.getElementById('subpos-below').classList.toggle('active', p==='below');
+  renderAll();
+}
+
+function setHAlign(a){
+  ['left','center','right'].forEach(x=>document.getElementById('h-'+x).classList.toggle('active', x===a));
+  state.hAlign = a;
+  renderAll();
+}
+function setVAlign(a){
+  const ids = {top:'v-top',middle:'v-mid',bottom:'v-bot'};
+  Object.keys(ids).forEach(k=>document.getElementById(ids[k]).classList.toggle('active', k===a));
+  state.vAlign = a;
+  renderAll();
+}
+
+function setDescAlign(a){
+  window._descHAlign = a;
+  ['left','center','right'].forEach(x => {
+    const el = document.getElementById('desc-h-'+x);
+    if(el) el.classList.toggle('active', x===a);
+  });
+  renderAll();
+}
+
+function setHighlight(s){
+  state.highlightStyle = s;
+  document.getElementById('hl-text').classList.toggle('active', s==='text');
+  document.getElementById('hl-box').classList.toggle('active', s==='box');
+  renderAll();
+}
+
+function bgHexChange(){
+  const val = document.getElementById('bg-hex').value;
+  if(/^#[0-9a-fA-F]{6}$/.test(val)){
+    document.getElementById('bg-color').value = val;
+    renderAll();
+  }
+}
+
+function randomColorPerCard(){
+  const ALL_COLORS = [...VIVID_COLORS,...BOLD_COLORS,'#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#ff922b','#cc5de8','#20c997','#f06595','#74c0fc','#a9e34b'];
+  const copies = v('ad-copies').trim().split('\n').filter(l=>l.trim());
+  state.perCardBgColors = {};
+  const shuffled = [...ALL_COLORS].sort(()=>Math.random()-0.5);
+  copies.forEach((_,i)=>{ state.perCardBgColors[i] = shuffled[i % shuffled.length]; });
+  renderAll();
+}
+
+function randomColor(){
+  const colors = [...VIVID_COLORS,...BOLD_COLORS];
+  const c = colors[Math.floor(Math.random()*colors.length)];
+  setBgColor(c);
+}
+
+const VIVID_COMBOS = [
+  {bg:'#000000',text:'#ffff00',cta:'#ff3300'},
+  {bg:'#1a1a1a',text:'#ff0000',cta:'#ffffff'},
+  {bg:'#0a0a2a',text:'#ffffff',cta:'#00ccff'},
+  {bg:'#1a0000',text:'#ff6600',cta:'#ffffff'},
+  {bg:'#0d1b2a',text:'#00ff88',cta:'#ff3300'},
+  {bg:'#2a0033',text:'#ff00ff',cta:'#ffff00'},
+];
+function applyVivid(){
+  const copies = v('ad-copies').trim().split('\n').filter(l=>l.trim());
+  state.vividPerLine = {};
+  copies.forEach((_,i)=>{ state.vividPerLine[i] = VIVID_COMBOS[i % VIVID_COMBOS.length]; });
+  document.getElementById('text-color').value = '#ffff00';
+  renderAll();
+}
+
+async function fetchUnsplash(){
+  const q = v('unsplash-query').trim();
+  if(!q) return alert('Enter a search term first');
+  const thumbs = document.getElementById('unsplash-thumbs');
+  thumbs.innerHTML = '<p style="font-size:11px;color:var(--text-secondary);text-align:center;padding:8px">Searching...</p>';
+  const results = [];
+
+  // Unsplash
+  try{
+    const r = await fetch(`https://api.unsplash.com/search/photos?query=${encodeURIComponent(q)}&per_page=5&orientation=squarish`,{headers:{Authorization:`Client-ID ${UNSPLASH_KEY}`}});
+    const data = await r.json();
+    data.results?.forEach(p => results.push({small:p.urls.small, full:p.urls.regular, src:'Unsplash'}));
+  }catch(e){}
+
+  // LoremFlickr
+  const tag = q.replace(/ /g,',');
+  for(let lock of [111,222,333]){
+    results.push({small:`https://loremflickr.com/200/200/${encodeURIComponent(tag)}?lock=${lock}`,full:`https://loremflickr.com/1080/1080/${encodeURIComponent(tag)}?lock=${lock}`,src:'Flickr'});
+  }
+
+  // Picsum
+  for(let s of [0,1,2]){
+    let hash=s; for(let c of q){hash=((hash<<5)-hash)+c.charCodeAt(0);hash|=0;}
+    const seed=Math.abs(hash)%1000;
+    results.push({small:`https://picsum.photos/seed/${seed+s}/200/200`,full:`https://picsum.photos/seed/${seed+s}/1080/1080`,src:'Picsum'});
+  }
+
+  thumbs.innerHTML = results.map(p=>
+    `<div style="position:relative;display:inline-block">
+      <img class="thumb" src="${p.small}" onclick="addUnsplashImage('${p.full}','${p.small}',this)" title="${p.src}" style="width:56px;height:56px"/>
+      <span style="position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:7px;color:#fff;background:rgba(0,0,0,.6);border-radius:0 0 4px 4px">${p.src}</span>
+    </div>`
+  ).join('');
+}
+
+function addUnsplashImage(full, small, el){
+  state.images.push({url:full, name:'unsplash'});
+  if(state.perCardAssignTarget !== null && state.perCardAssignTarget !== undefined){
+    state.perCardImages[state.perCardAssignTarget] = full;
+    state.distributedImages = {};
+  } else {
+    state.selectedImage = state.images.length - 1;
+  }
+  renderThumbs();
+  el.style.border = '2px solid #7c3aed';
+  renderAll();
+}
+
+async function syncSheets(){
+  const url = v('sheets-url').trim();
+  if(!url) return;
+  const match = url.match(/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if(!match) return alert('Invalid Google Sheets URL');
+  const id = match[1];
+  const csvUrl = `https://docs.google.com/spreadsheets/d/${id}/export?format=csv`;
+  try{
+    const r = await fetch(csvUrl);
+    const text = await r.text();
+    parseCSVText(text);
+  }catch(e){ alert('Could not fetch sheet. Make sure it is shared as "Anyone with link can view".'); }
+}
+
+function handleCSV(e){
+  const f = e.target.files[0]; if(!f) return;
+  const reader = new FileReader();
+  reader.onload = ev => parseCSVText(ev.target.result);
+  reader.readAsText(f);
+}
+
+function handleCSVDrop(e){
+  e.preventDefault();
+  const f = e.dataTransfer.files[0]; if(!f) return;
+  const reader = new FileReader();
+  reader.onload = ev => parseCSVText(ev.target.result);
+  reader.readAsText(f);
+}
+
+function parseCSVText(text){
+  const lines = text.split('\n').map(l=>l.replace(/"/g,'').trim()).filter(l=>l);
+  const col0 = lines.map(l=>l.split(',')[0]).filter(l=>l);
+  document.getElementById('ad-copies').value = col0.join('\n');
+  renderAll();
+}
+
+function applyTemplate(t){
+  const templates = {
+    bold:{fontFamily:'League Spartan',fontWeight:'900',fontSize:110,textColor:'#ffff00',bgColor:'#000000',ctaBgColor:'#ff3300',ctaTextColor:'#ffffff'},
+    minimal:{fontFamily:'Poppins',fontWeight:'300',fontSize:70,textColor:'#ffffff',bgColor:'#1a1a2e',ctaBgColor:'#ffffff',ctaTextColor:'#000000'},
+    sale:{fontFamily:'Montserrat',fontWeight:'800',fontSize:100,textColor:'#ffffff',bgColor:'#dc2626',ctaBgColor:'#ffff00',ctaTextColor:'#000000'},
+    redyellow:{fontFamily:'Roboto',fontWeight:'700',fontSize:100,textColor:'#ff0000',bgColor:'#ffff00',ctaBgColor:'#ff0000',ctaTextColor:'#ffffff'},
+  };
+  const t2 = templates[t];
+  document.getElementById('font-family').value = t2.fontFamily;
+  document.getElementById('font-weight').value = t2.fontWeight;
+  document.getElementById('font-size').value = t2.fontSize;
+  document.getElementById('font-size-val').textContent = t2.fontSize;
+  document.getElementById('font-size-num').value = t2.fontSize;
+  document.getElementById('text-color').value = t2.textColor;
+  document.getElementById('bg-color').value = t2.bgColor;
+  document.getElementById('bg-hex').value = t2.bgColor;
+  document.getElementById('cta-bg-color').value = t2.ctaBgColor;
+  document.getElementById('cta-text-color').value = t2.ctaTextColor;
+  renderAll();
+}
+
+function savePreset(){
+  const name = v('preset-name').trim(); if(!name) return;
+  state.presets.push({name, settings: getCurrentSettings()});
+  document.getElementById('preset-name').value = '';
+  renderPresetList();
+}
+
+function getCurrentSettings(){
+  return {
+    fontFamily: v('font-family'), fontWeight: v('font-weight'),
+    fontSize: v('font-size'), textColor: v('text-color'),
+    bgColor: v('bg-color'), ctaText: v('cta-text'),
+    ctaBgColor: v('cta-bg-color'), ctaTextColor: v('cta-text-color'),
+  };
+}
+
+function renderPresetList(){
+  const el = document.getElementById('preset-list');
+  el.innerHTML = state.presets.map((p,i)=>
+    `<button onclick="applyPreset(${i})" style="padding:4px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#fff;font-size:11px;cursor:pointer;font-family:'Poppins',sans-serif;color:#374151">${p.name}</button>`
+  ).join('');
+}
+
+function applyPreset(i){
+  const s = state.presets[i].settings;
+  Object.keys(s).forEach(k=>{
+    const el = document.getElementById(k.replace(/([A-Z])/g,'-$1').toLowerCase());
+    if(el) el.value = s[k];
+  });
+  renderAll();
+}
+
+function selectAll(){
+  const copies = v('ad-copies').trim().split('\n').filter(l=>l.trim());
+  if(state.selected.size === copies.length){ state.selected.clear(); }
+  else { copies.forEach((_,i)=>state.selected.add(i)); }
+  updateSelectionUI();
+}
+
+function toggleSelect(i){
+  if(state.dragMode) return;
+  if(state.selected.has(i)){
+    state.selected.delete(i);
+    if(state.perCardAssignTarget === i) clearPerCardAssign();
+  } else {
+    state.selected.add(i);
+    setPerCardAssignTarget(i);
+    if(state.bgTab === 'image'){
+      const box = document.getElementById('per-card-assign-box');
+      if(box) box.style.display = 'block';
+    }
+    // ★ Show this card's own position in sliders
+    const cp = state.perCardPos[i];
+    if(cp){
+      document.getElementById('pos-x').value = cp.x;
+      document.getElementById('pos-x-num').value = cp.x;
+      document.getElementById('pos-x-val').textContent = cp.x;
+      document.getElementById('pos-y').value = cp.y;
+      document.getElementById('pos-y-num').value = cp.y;
+      document.getElementById('pos-y-val').textContent = cp.y;
+      document.getElementById('bg-zoom').value = cp.zoom;
+      document.getElementById('bg-zoom-num').value = cp.zoom;
+      document.getElementById('zoom-val').textContent = cp.zoom;
+    }
+  }
+  // Show/hide position hint
+  const hint = document.getElementById('pos-hint');
+  if(hint) hint.style.display = state.selected.size > 0 ? 'inline' : 'none';
+  updateSelectionUI();
+}
+
+function updateSelectionUI(){
+  const copies = v('ad-copies').trim().split('\n').filter(l=>l.trim());
+  document.getElementById('variation-count').textContent = `Ad Variations (${state.selected.size}/${copies.length} selected)`;
+  document.getElementById('dl-btn').disabled = state.selected.size === 0;
+  document.querySelectorAll('.canvas-wrap').forEach((w,i)=>{
+    w.classList.toggle('selected', state.selected.has(i));
+    w.classList.toggle('drag-active-card', state.dragMode);
+  });
+}
+
+function wrapText(ctx, text, x, maxWidth){
+  const words = text.split(' ');
+  const lines = [];
+  let line = '';
+  for(let w of words){
+    const test = line ? line+' '+w : w;
+    if(ctx.measureText(test).width > maxWidth && line){
+      lines.push(line); line = w;
+    } else { line = test; }
+  }
+  if(line) lines.push(line);
+  return lines;
+}
+
+// drawCanvasAtSize: renders at given w,h (preview or full)
+async function drawCanvasAtSize(canvas, text, idx, w, h){
+  if(!w||!h){ const s=getCanvasSize(); w=s.w; h=s.h; }
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.textBaseline = 'alphabetic';
+
+  const fontFamily = v('font-family');
+  const fontWeight = v('font-weight');
+  const _baseSize = 1080;
+  const _scale = w / _baseSize;
+  const fs = Math.round(parseInt(v('font-size')) * _scale);
+  const textColor = v('text-color');
+  const vAlign = state.vAlign;
+
+  let vividCombo = null;
+  if(state.vividPerLine && state.vividPerLine[idx]) vividCombo = state.vividPerLine[idx];
+
+  if(state.bgTab === 'image'){
+    const imgUrl = getImageForIndex(idx);
+    if(imgUrl){
+      await new Promise(resolve=>{
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = ()=>{
+          const cardPos = state.perCardPos[idx];
+          const zoom = cardPos ? cardPos.zoom/100 : parseInt(v('bg-zoom'))/100;
+          const px = cardPos ? cardPos.x : parseInt(v('pos-x'));
+          const py = cardPos ? cardPos.y : parseInt(v('pos-y'));
+          ctx.save();
+          if(state.imgFit === 'cover'){
+            const scale = Math.max(w/img.width, h/img.height) * zoom;
+            const sw = img.width*scale, sh = img.height*scale;
+            ctx.drawImage(img, (w-sw)/2+px, (h-sh)/2+py, sw, sh);
+          } else {
+            const scale = Math.min(w/img.width, h/img.height) * zoom;
+            const sw = img.width*scale, sh = img.height*scale;
+            ctx.fillStyle = '#000'; ctx.fillRect(0,0,w,h);
+            ctx.drawImage(img, (w-sw)/2+px, (h-sh)/2+py, sw, sh);
+          }
+          ctx.restore(); resolve();
+        };
+        img.onerror = resolve;
+        img.src = imgUrl;
+      });
+    } else {
+      ctx.fillStyle = '#333'; ctx.fillRect(0,0,w,h);
+    }
+    if(chk('overlay-chk')){
+      const op = parseInt(v('overlay-op'))/100;
+      ctx.fillStyle = hexToRgba(v('overlay-color'), op);
+      ctx.fillRect(0,0,w,h);
+    }
+  } else if(state.bgTab === 'gradient'){
+    const angle = parseInt(v('grad-angle'));
+    const rad = angle * Math.PI / 180;
+    const grd = ctx.createLinearGradient(w/2-Math.cos(rad)*w/2, h/2-Math.sin(rad)*h/2, w/2+Math.cos(rad)*w/2, h/2+Math.sin(rad)*h/2);
+    grd.addColorStop(0, v('grad-c1')); grd.addColorStop(1, v('grad-c2'));
+    ctx.fillStyle = grd; ctx.fillRect(0,0,w,h);
+  } else {
+    ctx.fillStyle = vividCombo ? vividCombo.bg : (state.perCardBgColors && state.perCardBgColors[idx]) ? state.perCardBgColors[idx] : v('bg-color');
+    ctx.fillRect(0,0,w,h);
+  }
+
+  const pad = w * 0.08;
+  const maxW = w - pad * 2;
+  ctx.textAlign = 'center';
+  const txX = w / 2;
+
+  ctx.font = `${fontWeight} ${fs}px '${fontFamily}', sans-serif`;
+  const sampleMetrics = ctx.measureText('Mg');
+  const realAscent = sampleMetrics.actualBoundingBoxAscent !== undefined ? sampleMetrics.actualBoundingBoxAscent : fs * 0.75;
+  const realDescent = sampleMetrics.actualBoundingBoxDescent !== undefined ? sampleMetrics.actualBoundingBoxDescent : fs * 0.25;
+  const realLineH = realAscent + realDescent;
+  const lh = fs * parseFloat(v('line-height'));
+  const lines = wrapText(ctx, text, txX, maxW);
+  const totalVisualH = realLineH + (lines.length - 1) * lh;
+
+  let baseY;
+  if(vAlign === 'top'){ baseY = pad + realAscent; }
+  else if(vAlign === 'bottom'){ baseY = h - pad - totalVisualH + realAscent; }
+  else { baseY = (h - totalVisualH) / 2 + realAscent; }
+
+  const subEnabled = chk('sub-enabled');
+  const subText = v('sub-text');
+  const subSize = Math.round(parseInt(v('sub-size')) * _scale);
+  const subColor = v('sub-color');
+  const subYPct = parseInt(document.getElementById('sub-y') ? document.getElementById('sub-y').value : 12) / 100;
+
+  if(subEnabled && subText){
+    ctx.font = `400 ${subSize}px '${fontFamily}', sans-serif`;
+    ctx.fillStyle = subColor;
+    ctx.textAlign = 'center';
+    // ★ FREE Y POSITION: % from top of canvas, independent of main text
+    const subYpx = h * subYPct;
+    ctx.fillText(subText, txX, subYpx);
+  }
+
+  function drawLine(ctx, line, x, y){
+    ctx.font = `${fontWeight} ${fs}px '${fontFamily}', sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = vividCombo ? vividCombo.text : textColor;
+    if(chk('shadow-chk')){
+      ctx.shadowColor = v('shadow-color');
+      ctx.shadowBlur = parseInt(v('shadow-blur'));
+      ctx.shadowOffsetX = parseInt(v('shadow-ox'));
+      ctx.shadowOffsetY = parseInt(v('shadow-oy'));
+    }
+    if(chk('outline-chk')){
+      ctx.strokeStyle = v('outline-color');
+      ctx.lineWidth = parseInt(v('outline-w')) * 2;
+      ctx.lineJoin = 'round';
+      ctx.strokeText(line, x, y);
+    }
+    ctx.fillText(line, x, y);
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+  }
+
+  lines.forEach((line, i) => { drawLine(ctx, line, txX, baseY + i * lh); });
+
+  // ★ FLAG / LOGO
+  drawFlag(ctx, w, h, _scale, idx);
+
+  // ★ DESCRIPTION TEXT (between main text and CTA)
+  if(chk('desc-enabled') && v('desc-text').trim()){
+    const descText = v('desc-text').trim();
+    const descSize = Math.round(parseInt(v('desc-size')||32) * _scale);
+    const descColor = v('desc-color') || '#ffffff';
+    const descWeight = v('desc-weight') || '400';
+    const descBoxEnabled = chk('desc-box-enabled');
+    const descBoxColor = v('desc-box-color') || '#ffffff';
+    const descBoxOp = parseInt(v('desc-box-op')||80) / 100;
+    const descPad = Math.round(parseInt(v('desc-pad')||20) * _scale);
+    const descBorder = Math.round(parseInt(v('desc-border')||0) * _scale);
+    const descBorderColor = v('desc-border-color') || '#ff0000';
+    const fontFamily = v('font-family') || 'Poppins';
+
+    ctx.font = `${descWeight} ${descSize}px '${fontFamily}', sans-serif`;
+    ctx.textAlign = 'center';
+
+    // Wrap desc text
+    const descLines = wrapText(ctx, descText, w/2, w - (w*0.1)*2 - descPad*2);
+    const descLH = descSize * 1.4;
+    const descTotalH = descLines.length * descLH;
+
+    // Position: slider-controlled (0%=top, 50%=middle, 100%=bottom)
+    const descYPct = parseInt(v('desc-y') || 50) / 100;
+    const descMargin = Math.round(60 * _scale);
+    const descY = descMargin + descSize + descYPct * (h - descMargin*2 - descTotalH - descSize);
+
+    // Draw background box
+    if(descBoxEnabled){
+      const bx = Math.round(w * 0.05);
+      const bw = w - bx * 2;
+      const by = descY - descSize * 0.9 - descPad;
+      const bh = descTotalH + descPad * 2;
+      // Box bg
+      const hex = descBoxColor;
+      const r = parseInt(hex.slice(1,3),16);
+      const g = parseInt(hex.slice(3,5),16);
+      const b2 = parseInt(hex.slice(5,7),16);
+      ctx.fillStyle = `rgba(${r},${g},${b2},${descBoxOp})`;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, Math.round(8*_scale)) : ctx.rect(bx, by, bw, bh);
+      ctx.fill();
+      // Border
+      if(descBorder > 0){
+        ctx.strokeStyle = descBorderColor;
+        ctx.lineWidth = descBorder;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, Math.round(8*_scale)) : ctx.rect(bx, by, bw, bh);
+        ctx.stroke();
+      }
+    }
+
+    // Draw desc text lines
+    // Horizontal align
+    const descHAlign = window._descHAlign || 'center';
+    const descTxX = descHAlign === 'left' ? Math.round(w*0.05) + descPad
+                  : descHAlign === 'right' ? w - Math.round(w*0.05) - descPad
+                  : w/2;
+    ctx.fillStyle = descColor;
+    ctx.textAlign = descHAlign;
+    descLines.forEach((line, i) => {
+      ctx.fillText(line, descTxX, descY + i * descLH);
+    });
+  }
+
+    if(chk('cta-enabled')){
+    const ctaText = v('cta-text');
+    const ctaSize = Math.round(parseInt(v('cta-size')) * _scale);
+    const ctaWeight = v('cta-weight');
+    const ctaPx = Math.round(parseInt(v('cta-px')) * _scale);
+    const ctaPy = Math.round(parseInt(v('cta-py')) * _scale);
+    const ctaRadius = Math.round(parseInt(v('cta-radius')) * _scale);
+    const ctaBg = vividCombo ? vividCombo.cta : v('cta-bg-color');
+    const ctaFg = v('cta-text-color');
+    const ctaShape = state.ctaShape || 'pill';
+    const ctaYPct = parseInt(v('cta-y')) / 100;
+
+    ctx.font = `${ctaWeight} ${ctaSize}px '${fontFamily}', sans-serif`;
+    const tw = ctx.measureText(ctaText).width;
+    const bw = tw + ctaPx * 2;
+    const bh = ctaSize + ctaPy * 2;
+    const bx = w / 2 - bw / 2;
+    const by = h * ctaYPct - bh / 2;
+    const byFinal = Math.max(pad, Math.min(h - pad - bh, by));
+
+    if(!chk('cta-transparent')){
+      drawCTAShape(ctx, ctaShape, bx, byFinal, bw, bh, ctaRadius, ctaBg, null, 0);
+    } else {
+      drawCTAShape(ctx, ctaShape, bx, byFinal, bw, bh, ctaRadius, null, ctaFg, 3);
+    }
+
+    ctx.fillStyle = ctaFg;
+    ctx.textAlign = 'center';
+    ctx.font = `${ctaWeight} ${ctaSize}px '${fontFamily}', sans-serif`;
+    const textY = byFinal + ctaPy + ctaSize * 0.75;
+    if(chk('cta-underline')){
+      ctx.save();
+      ctx.fillText(ctaText, w/2, textY);
+      const tw2 = ctx.measureText(ctaText).width;
+      ctx.fillRect(w/2 - tw2/2, textY + ctaSize * 0.1, tw2, 2);
+      ctx.restore();
+    } else {
+      ctx.fillText(ctaText, w/2, textY);
+    }
+  }
+}
+
+function hexToRgba(hex, alpha){
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+// ★ PREVIEW SIZE — render at small size for speed, full size only for download
+const PREVIEW_SIZE = 320; // px on canvas (not display)
+
+let renderTimeout;
+let renderQueue = [];
+let isRendering = false;
+
+function renderAll(fast){
+  clearTimeout(renderTimeout);
+  renderTimeout = setTimeout(doRenderAll, fast ? 30 : 120);
+}
+
+// ★ QUEUE-BASED RENDER — one card at a time, no UI freeze
+async function processQueue(){
+  if(isRendering || renderQueue.length === 0) return;
+  isRendering = true;
+  while(renderQueue.length > 0){
+    const {canvas, text, idx} = renderQueue.shift();
+    await drawCanvasPreview(canvas, text, idx);
+    // Yield to browser between each card
+    await new Promise(r => setTimeout(r, 0));
+  }
+  isRendering = false;
+}
+
+// ★ PREVIEW DRAW — same as drawCanvas but at small size for speed
+async function drawCanvasPreview(canvas, text, idx){
+  const {w,h} = getCanvasSize();
+  const scale = PREVIEW_SIZE / w;
+  const pw = Math.round(w * scale);
+  const ph = Math.round(h * scale);
+  canvas.width = pw;
+  canvas.height = ph;
+  canvas.style.width = '100%';
+  // Use drawCanvas with preview dimensions
+  await drawCanvasAtSize(canvas, text, idx, pw, ph);
+}
+
+async function doRenderAll(){
+  const lines = v('ad-copies').trim().split('\n').filter(l=>l.trim());
+  const grid = document.getElementById('canvas-grid');
+  const {w,h} = getCanvasSize();
+
+  if(lines.length === 0){
+    const ratio = Math.min(340/w, 420/h);
+    const pw = Math.round(w*ratio); const ph = Math.round(h*ratio);
+    const bgColor = v('bg-color') || '#6d60d4';
+    grid.innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1">
+        <div style="position:relative;margin-bottom:20px">
+          <canvas id="preview-canvas" width="${pw}" height="${ph}" style="width:${pw}px;height:${ph}px;border-radius:14px;box-shadow:0 8px 32px rgba(124,58,237,.25);display:block"></canvas>
+        </div>
+        <h3>No creatives yet</h3>
+        <p>Paste your ad headlines in the<br/><strong>Typography → Ad Copies</strong> box<br/>to generate bulk creatives instantly.</p>
+      </div>`;
+    const pc = document.getElementById('preview-canvas');
+    if(pc){
+      const ctx2 = pc.getContext('2d');
+      ctx2.fillStyle = bgColor;
+      ctx2.fillRect(0,0,pw,ph);
+    }
+    updateSelectionUI();
+    return;
+  }
+
+  const existing = grid.querySelectorAll('.canvas-wrap');
+  if(existing.length !== lines.length){
+    grid.innerHTML = lines.map((line,i)=>`
+      <div class="canvas-wrap ${state.selected.has(i)?'selected':''} ${state.dragMode?'drag-active-card':''}" id="wrap-${i}" onclick="toggleSelect(${i})">
+        <div class="sel-circle"></div>
+        ${state.perCardImages && state.perCardImages[i] ? '<div class="per-card-badge">📌 Own Image</div>' : ''}
+        <canvas id="cv-${i}"></canvas>
+        <div class="zoom-icon" onclick="event.stopPropagation();openPreview(${i})">🔍</div>
+        <div class="card-label">${line.trim()}</div>
+      </div>
+    `).join('');
+  } else {
+    lines.forEach((_,i)=>{
+      const wrap = document.getElementById('wrap-'+i); if(!wrap) return;
+      let badge = wrap.querySelector('.per-card-badge');
+      const hasOwn = state.perCardImages && state.perCardImages[i];
+      if(hasOwn && !badge){
+        badge = document.createElement('div'); badge.className = 'per-card-badge';
+        badge.textContent = '📌 Own Image';
+        wrap.insertBefore(badge, wrap.querySelector('canvas'));
+      } else if(!hasOwn && badge){ badge.remove(); }
+      wrap.classList.toggle('drag-active-card', state.dragMode);
+    });
+  }
+
+  // ★ LAZY + QUEUE: use IntersectionObserver to only render visible cards
+  renderQueue = [];
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        const wrap = entry.target;
+        const idx = parseInt(wrap.id.replace('wrap-',''));
+        const canvas = wrap.querySelector('canvas');
+        if(canvas && lines[idx] !== undefined){
+          // Only queue if not already rendered with current size
+          renderQueue.push({canvas, text: lines[idx], idx});
+          processQueue();
+        }
+        observer.unobserve(wrap);
+      }
+    });
+  }, {root: document.getElementById('canvas-grid'), rootMargin: '200px'});
+
+  document.querySelectorAll('.canvas-wrap').forEach(wrap => observer.observe(wrap));
+  updateSelectionUI();
+}
+
+// ★ CLEAN FILE NAME — exact text, no hyphens/underscores, just spaces removed
+function cleanFileName(raw){
+  let clean = raw.trim();
+  // Remove only characters that are invalid in filenames
+  clean = clean.replace(/[<>:"/\\|?*]/g, '');
+  // Remove trailing dots/spaces
+  clean = clean.replace(/[\s.]+$/, '').trim();
+  return clean.slice(0, 100) || 'Ad Creative';
+}
+
+async function downloadSelected(){
+  const lines = v('ad-copies').trim().split('\n').filter(l=>l.trim());
+  const btn = document.getElementById('dl-btn');
+  btn.disabled = true; btn.textContent = '⏳ Generating...';
+  if(state.selected.size === 1){
+    const i = [...state.selected][0];
+    const canvas = document.getElementById('cv-'+i);
+    const {w,h} = getDownloadSize(); // 4K
+    const fullCanvas = document.createElement('canvas');
+    await drawCanvasAtSize(fullCanvas, lines[i], i, w, h);
+    const link = document.createElement('a');
+    link.download = cleanFileName(lines[i]) + '.png';
+    link.href = fullCanvas.toDataURL('image/png', 1.0);
+    link.click();
+  } else {
+    const zip = new JSZip();
+    for(const i of state.selected){
+      // Render 4K for download
+      const {w,h} = getDownloadSize();
+      const fullCanvas = document.createElement('canvas');
+      await drawCanvasAtSize(fullCanvas, lines[i], i, w, h);
+      const data = fullCanvas.toDataURL('image/png', 1.0).split(',')[1];
+      const name = cleanFileName(lines[i]);
+      zip.file(name + '.png', data, {base64:true});
+    }
+    const blob = await zip.generateAsync({type:'blob'});
+    const link = document.createElement('a');
+    link.download = 'ad-creatives.zip';
+    link.href = URL.createObjectURL(blob);
+    link.click();
+  }
+  btn.disabled = false; btn.textContent = '⬇ Download Selected';
+}
+
+function toggleDragMode(){ /* removed */ }
+
+function resetImagePos(){
+  // Reset global sliders
+  ['pos-x','pos-y'].forEach(id => {
+    document.getElementById(id).value = 0;
+    document.getElementById(id+'-num').value = 0;
+    document.getElementById(id+'-val').textContent = 0;
+  });
+  // Also clear all per-card positions
+  state.perCardPos = {};
+  renderAll();
+}
+
+// ★ PER-CARD IMAGE DRAG - each card moves independently
+document.addEventListener('DOMContentLoaded', () => {
+  const grid = document.getElementById('canvas-grid');
+
+  function applyDragDelta(clientX, clientY){
+    const idx = state.dragTargetIdx;
+    if(idx === null || idx === undefined) return;
+    const previewW = document.getElementById('cv-'+idx)?.offsetWidth || 210;
+    const {w} = getCanvasSize();
+    const scale = w / previewW;
+    const dx = Math.round((clientX - imgDragState.startX) * scale);
+    const dy = Math.round((clientY - imgDragState.startY) * scale);
+    const newX = Math.max(-1000, Math.min(1000, imgDragState.startPosX + dx));
+    const newY = Math.max(-1000, Math.min(1000, imgDragState.startPosY + dy));
+
+    // Store per-card position
+    if(!state.perCardPos[idx]) state.perCardPos[idx] = {x:0, y:0, zoom:parseInt(v('bg-zoom'))};
+    state.perCardPos[idx].x = newX;
+    state.perCardPos[idx].y = newY;
+
+    // Also update global sliders to reflect this card's position
+    ['pos-x','pos-y'].forEach((id, i) => {
+      const val = i === 0 ? newX : newY;
+      document.getElementById(id).value = val;
+      document.getElementById(id+'-num').value = val;
+      document.getElementById(id+'-val').textContent = val;
+    });
+
+    // Only re-render this one card for speed
+    const canvas = document.getElementById('cv-'+idx);
+    const copies = v('ad-copies').trim().split('\n').filter(l=>l.trim());
+    if(canvas && copies[idx]) drawCanvas(canvas, copies[idx], idx);
+  }
+
+  grid.addEventListener('mousedown', (e) => {
+    if(!state.dragMode) return;
+    const wrap = e.target.closest('.canvas-wrap');
+    if(!wrap) return;
+    e.preventDefault();
+    const idx = parseInt(wrap.id.replace('wrap-',''));
+    state.dragTargetIdx = idx;
+    imgDragState.active = true;
+    imgDragState.startX = e.clientX;
+    imgDragState.startY = e.clientY;
+    // Start from this card's current position
+    const cp = state.perCardPos[idx];
+    imgDragState.startPosX = cp ? cp.x : parseInt(v('pos-x')) || 0;
+    imgDragState.startPosY = cp ? cp.y : parseInt(v('pos-y')) || 0;
+    wrap.style.cursor = 'grabbing';
+
+    // Show this card's position in the sliders
+    document.getElementById('pos-x').value = imgDragState.startPosX;
+    document.getElementById('pos-x-num').value = imgDragState.startPosX;
+    document.getElementById('pos-x-val').textContent = imgDragState.startPosX;
+    document.getElementById('pos-y').value = imgDragState.startPosY;
+    document.getElementById('pos-y-num').value = imgDragState.startPosY;
+    document.getElementById('pos-y-val').textContent = imgDragState.startPosY;
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if(!imgDragState.active) return;
+    applyDragDelta(e.clientX, e.clientY);
+  });
+
+  document.addEventListener('mouseup', () => {
+    if(imgDragState.active){
+      imgDragState.active = false;
+      state.dragTargetIdx = null;
+      document.querySelectorAll('.canvas-wrap.drag-active-card').forEach(w => w.style.cursor = 'grab');
+    }
+  });
+
+  // TOUCH support
+  grid.addEventListener('touchstart', (e) => {
+    if(!state.dragMode) return;
+    const wrap = e.target.closest('.canvas-wrap');
+    if(!wrap) return;
+    const idx = parseInt(wrap.id.replace('wrap-',''));
+    state.dragTargetIdx = idx;
+    const t = e.touches[0];
+    imgDragState.active = true;
+    imgDragState.startX = t.clientX;
+    imgDragState.startY = t.clientY;
+    const cp = state.perCardPos[idx];
+    imgDragState.startPosX = cp ? cp.x : parseInt(v('pos-x')) || 0;
+    imgDragState.startPosY = cp ? cp.y : parseInt(v('pos-y')) || 0;
+  }, {passive: true});
+
+  document.addEventListener('touchmove', (e) => {
+    if(!imgDragState.active) return;
+    const t = e.touches[0];
+    applyDragDelta(t.clientX, t.clientY);
+  }, {passive: true});
+
+  document.addEventListener('touchend', () => {
+    imgDragState.active = false;
+    state.dragTargetIdx = null;
+  });
+});
+
+
+// ★ PREVIEW MODAL
+let modalCardIdx = null;
+
+async function openPreview(idx){
+  const lines = v('ad-copies').trim().split('\n').filter(l=>l.trim());
+  if(!lines[idx]) return;
+  modalCardIdx = idx;
+  const modal = document.getElementById('preview-modal');
+  const canvas = document.getElementById('modal-canvas');
+  const titleEl = document.getElementById('modal-title');
+  titleEl.textContent = lines[idx];
+  // Show counter
+  let counter = document.getElementById('modal-counter');
+  if(!counter){ counter = document.createElement('span'); counter.id='modal-counter'; counter.className='modal-counter'; document.querySelector('.modal-bar').appendChild(counter); }
+  counter.textContent = (idx+1) + ' / ' + lines.length;
+  modal.classList.add('open');
+  // Render at medium preview size in modal
+  const {w,h} = getCanvasSize();
+  const maxW = Math.min(window.innerWidth * 0.85, 600);
+  const scale = maxW / w;
+  const mw = Math.round(w * scale);
+  const mh = Math.round(h * scale);
+  await drawCanvasAtSize(canvas, lines[idx], idx, mw, mh);
+}
+
+function closePreviewModal(){
+  document.getElementById('preview-modal').classList.remove('open');
+  modalCardIdx = null;
+}
+
+// Modal only closes via X or Escape - not background click
+function closeModal(e){ /* disabled */ }
+
+async function downloadModalCard(){
+  if(modalCardIdx === null) return;
+  const lines = v('ad-copies').trim().split('\n').filter(l=>l.trim());
+  const {w,h} = getDownloadSize(); // 4K
+  const fullCanvas = document.createElement('canvas');
+  const btn = document.getElementById('modal-dl-btn');
+  btn.textContent = '⏳...';
+  await drawCanvasAtSize(fullCanvas, lines[modalCardIdx], modalCardIdx, w, h);
+  const link = document.createElement('a');
+  link.download = cleanFileName(lines[modalCardIdx]) + '.png';
+  link.href = fullCanvas.toDataURL('image/png', 1.0);
+  link.click();
+  btn.textContent = '⬇ Download This';
+}
+
+// Navigate prev/next in modal
+function navigateModal(dir){
+  if(modalCardIdx === null) return;
+  const lines = v('ad-copies').trim().split('\n').filter(l=>l.trim());
+  const next = modalCardIdx + dir;
+  if(next >= 0 && next < lines.length) openPreview(next);
+}
+// Keyboard: Escape=close, Arrow keys=navigate
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') closePreviewModal();
+  if(e.key === 'ArrowRight') navigateModal(1);
+  if(e.key === 'ArrowLeft') navigateModal(-1);
+});
+
+
+// ★ SMART POSITION SYSTEM
+function applyPosToSliders(x, y, zoom){
+  document.getElementById('pos-x').value = x;
+  document.getElementById('pos-x-num').value = x;
+  document.getElementById('pos-x-val').textContent = x;
+  document.getElementById('pos-y').value = y;
+  document.getElementById('pos-y-num').value = y;
+  document.getElementById('pos-y-val').textContent = y;
+  document.getElementById('bg-zoom').value = zoom;
+  document.getElementById('bg-zoom-num').value = zoom;
+  document.getElementById('zoom-val').textContent = zoom;
+}
+
+// ★ KEY FIX: slider move = apply ONLY to selected card(s)
+// If no card selected = apply globally (all cards)
+function applyPosToSelected(){
+  const x = parseInt(v('pos-x')) || 0;
+  const y = parseInt(v('pos-y')) || 0;
+  const zoom = parseInt(v('bg-zoom')) || 100;
+  const selectedCards = [...state.selected];
+
+  if(selectedCards.length > 0){
+    // Apply ONLY to selected cards
+    selectedCards.forEach(idx => {
+      state.perCardPos[idx] = {x, y, zoom};
+    });
+    // Re-render only selected cards for speed
+    const lines = v('ad-copies').trim().split('
+').filter(l=>l.trim());
+    selectedCards.forEach(async idx => {
+      const canvas = document.getElementById('cv-'+idx);
+      if(canvas && lines[idx] !== undefined){
+        await drawCanvasPreview(canvas, lines[idx], idx);
+      }
+    });
+  } else {
+    // No card selected = clear per-card and apply globally
+    state.perCardPos = {};
+    renderAll();
+  }
+}
+
+// When clicking a card, show its own position in sliders
+function showCardPosInSliders(idx){
+  const cp = state.perCardPos[idx];
+  if(cp){
+    applyPosToSliders(cp.x, cp.y, cp.zoom);
+  }
+}
+
+function setSmartPos(preset){
+  document.querySelectorAll('.smart-pos-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+
+  const {w,h} = getCanvasSize();
+  let x=0, y=0, zoom=100;
+
+  switch(preset){
+    case 'top-center':    x=0; y=Math.round(h*0.15); zoom=110; break;
+    case 'center':        x=0; y=0; zoom=100; break;
+    case 'face-area':     x=0; y=Math.round(h*0.08); zoom=120; break;
+    case 'bottom-center': x=0; y=-Math.round(h*0.15); zoom=110; break;
+  }
+
+  const selectedCards = [...state.selected];
+
+  if(selectedCards.length > 0){
+    // শুধু selected card(s)-এ apply
+    selectedCards.forEach(idx => {
+      state.perCardPos[idx] = {x, y, zoom};
+    });
+  } else {
+    // কোনো card select নেই — সব card-এ apply
+    state.perCardPos = {};
+    applyPosToSliders(x, y, zoom);
+  }
+  applyPosToSliders(x, y, zoom);
+  renderAll();
+}
+
+// ★ AUTO FACE DETECTION using Canvas + brightness analysis
+async function autoDetectFace(){
+  const imgUrl = state.images.length > 0
+    ? (state.images[state.selectedImage !== undefined ? state.selectedImage : 0]?.url)
+    : null;
+
+  if(!imgUrl){ alert('Please upload an image first'); return; }
+
+  const btn = event.target;
+  btn.textContent = '⏳ Detecting...';
+  btn.disabled = true;
+
+  try {
+    // Try Chrome's FaceDetector API first
+    if('FaceDetector' in window){
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      await new Promise((res,rej)=>{ img.onload=res; img.onerror=rej; img.src=imgUrl; });
+
+      const detector = new FaceDetector({fastMode: true, maxDetectedFaces: 1});
+      const faces = await detector.detect(img);
+
+      if(faces.length > 0){
+        const face = faces[0].boundingBox;
+        const {w,h} = getCanvasSize();
+        // Center the face in canvas
+        const faceCenterX = face.x + face.width/2;
+        const faceCenterY = face.y + face.height/2;
+        const scaleX = w / img.naturalWidth;
+        const offsetX = Math.round((img.naturalWidth/2 - faceCenterX) * scaleX);
+        const offsetY = Math.round((img.naturalHeight/2 - faceCenterY) * scaleX);
+
+        document.getElementById('pos-x').value = offsetX;
+        document.getElementById('pos-x-num').value = offsetX;
+        document.getElementById('pos-x-val').textContent = offsetX;
+        document.getElementById('pos-y').value = offsetY;
+        document.getElementById('pos-y-num').value = offsetY;
+        document.getElementById('pos-y-val').textContent = offsetY;
+        document.getElementById('bg-zoom').value = 110;
+        document.getElementById('bg-zoom-num').value = 110;
+        document.getElementById('zoom-val').textContent = 110;
+        state.perCardPos = {};
+        renderAll();
+        btn.textContent = '✅ Face Detected!';
+        setTimeout(()=>{ btn.textContent='✨ Auto Detect Subject'; btn.disabled=false; }, 2000);
+        return;
+      }
+    }
+
+    // Fallback: brightness-based subject detection
+    const img2 = new Image();
+    img2.crossOrigin = 'anonymous';
+    await new Promise((res,rej)=>{ img2.onload=res; img2.onerror=rej; img2.src=imgUrl+'?t='+Date.now(); });
+
+    const offscreen = document.createElement('canvas');
+    const cols=8, rows=8;
+    offscreen.width=cols; offscreen.height=rows;
+    const oc = offscreen.getContext('2d');
+    oc.drawImage(img2, 0, 0, cols, rows);
+    const data = oc.getImageData(0,0,cols,rows).data;
+
+    // Find brightest region (subject tends to be brighter or more saturated)
+    let maxSat=0, bestCol=cols/2, bestRow=rows/3;
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<cols;c++){
+        const i=(r*cols+c)*4;
+        const R=data[i],G=data[i+1],B=data[i+2];
+        const max=Math.max(R,G,B), min=Math.min(R,G,B);
+        const sat = max===0 ? 0 : (max-min)/max;
+        const bright = (R+G+B)/3;
+        const score = sat*0.6 + bright/255*0.4;
+        if(score>maxSat){ maxSat=score; bestCol=c; bestRow=r; }
+      }
+    }
+
+    const {w,h} = getCanvasSize();
+    const subjectX = (bestCol/cols - 0.5) * img2.naturalWidth;
+    const subjectY = (bestRow/rows - 0.5) * img2.naturalHeight;
+    const scaleF = w / img2.naturalWidth;
+    const offX = Math.round(-subjectX * scaleF * 0.5);
+    const offY = Math.round(-subjectY * scaleF * 0.5);
+    const clampX = Math.max(-400, Math.min(400, offX));
+    const clampY = Math.max(-400, Math.min(400, offY));
+
+    document.getElementById('pos-x').value = clampX;
+    document.getElementById('pos-x-num').value = clampX;
+    document.getElementById('pos-x-val').textContent = clampX;
+    document.getElementById('pos-y').value = clampY;
+    document.getElementById('pos-y-num').value = clampY;
+    document.getElementById('pos-y-val').textContent = clampY;
+    document.getElementById('bg-zoom').value = 110;
+    document.getElementById('bg-zoom-num').value = 110;
+    document.getElementById('zoom-val').textContent = 110;
+    const sel2 = [...state.selected];
+    if(sel2.length > 0){
+      sel2.forEach(idx => { state.perCardPos[idx] = {x: clampX, y: clampY, zoom: 110}; });
+    } else {
+      state.perCardPos = {};
+    }
+    applyPosToSliders(clampX, clampY, 110);
+    renderAll();
+    btn.textContent = '✅ Subject Centered!';
+  } catch(e){
+    btn.textContent = '⚠ Try Manual Sliders';
+    console.error(e);
+  }
+  setTimeout(()=>{ btn.textContent='✨ Auto Detect Subject'; btn.disabled=false; }, 2500);
+}
+
+// ★ AUTO BACKGROUND — fetch relevant image for each ad copy automatically
+const _unsplashCache = {};
+
+// Extract clean keywords from ad copy text
+function extractKeyword(query){
+  const stopWords = new Set(['in','the','a','an','of','for','and','to','with','as','at','by','from','on','is','are','how','what','when','where','why','who','work','job','jobs','best','top','new','get','your','my','our','find','free','online','remote','home','about','read','more']);
+  const words = query.toLowerCase().replace(/[^a-z0-9 ]/g,'').split(' ')
+    .filter(w => w.length > 2 && !stopWords.has(w));
+  return words.slice(0,3).join(' ') || query.split(' ').slice(0,2).join(' ');
+}
+
+// Source 1: Unsplash
+async function fetchFromUnsplash(keyword){
+  try {
+    const r = await fetch(
+      `https://api.unsplash.com/search/photos?query=${encodeURIComponent(keyword)}&per_page=1&orientation=squarish`,
+      { headers: { Authorization: `Client-ID ${UNSPLASH_KEY}` } }
+    );
+    const data = await r.json();
+    if(data.results && data.results.length > 0) return data.results[0].urls.regular;
+  } catch(e){}
+  return null;
+}
+
+// Source 2: Picsum Photos (random high quality, no keyword — uses hash of keyword for consistency)
+async function fetchFromPicsum(keyword){
+  try {
+    // Use keyword hash for consistent image per topic
+    let hash = 0;
+    for(let c of keyword){ hash = ((hash << 5) - hash) + c.charCodeAt(0); hash |= 0; }
+    const seed = Math.abs(hash) % 1000;
+    const url = `https://picsum.photos/seed/${seed}/1080/1080`;
+    // Verify it loads
+    await new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = res; img.onerror = rej;
+      img.src = url;
+      setTimeout(rej, 5000);
+    });
+    return url;
+  } catch(e){}
+  return null;
+}
+
+// Source 3: Lorem Flickr (keyword-based free images)
+async function fetchFromLoremFlickr(keyword){
+  try {
+    const tag = keyword.replace(/\s+/g, ',');
+    const url = `https://loremflickr.com/1080/1080/${encodeURIComponent(tag)}?lock=${Math.abs(keyword.split('').reduce((a,c)=>a+c.charCodeAt(0),0)) % 500}`;
+    await new Promise((res, rej) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = res; img.onerror = rej;
+      img.src = url;
+      setTimeout(rej, 6000);
+    });
+    return url;
+  } catch(e){}
+  return null;
+}
+
+// Multi-source fetch — tries Unsplash first, then LoremFlickr, then Picsum
+async function fetchUnsplashForQuery(query){
+  const keyword = extractKeyword(query);
+  if(_unsplashCache[keyword]) return _unsplashCache[keyword];
+
+  // Try all sources in order
+  let url = await fetchFromUnsplash(keyword);
+  if(!url) url = await fetchFromLoremFlickr(keyword);
+  if(!url) url = await fetchFromPicsum(keyword);
+
+  if(url) _unsplashCache[keyword] = url;
+  return url;
+}
+
+async function autoBackgroundAll(){
+  const lines = v('ad-copies').trim().split('\n').filter(l => l.trim());
+  if(lines.length === 0){ alert('Please add ad copies first!'); return; }
+
+  // Switch to image tab
+  setBgTab('image');
+
+  const progress = document.getElementById('auto-bg-progress');
+  const bar = document.getElementById('auto-bg-bar');
+  const status = document.getElementById('auto-bg-status');
+  progress.style.display = 'block';
+
+  let done = 0;
+  const total = lines.length;
+
+  // Process in batches of 3 to avoid rate limits
+  const batchSize = 3;
+  for(let i = 0; i < lines.length; i += batchSize){
+    const batch = lines.slice(i, i + batchSize);
+    await Promise.all(batch.map(async (line, bIdx) => {
+      const idx = i + bIdx;
+      status.textContent = `Fetching image ${idx+1} of ${total}: "${line.slice(0,30)}..."`;
+      const imgUrl = await fetchUnsplashForQuery(line);
+      if(imgUrl){
+        // Store as per-card image
+        if(!state.perCardImages) state.perCardImages = {};
+        state.perCardImages[idx] = { url: imgUrl, name: line };
+        // Also add to images array if not there
+        if(!state.images.find(im => im.url === imgUrl)){
+          state.images.push({ url: imgUrl, name: line });
+        }
+      }
+      done++;
+      bar.style.width = Math.round((done/total)*100) + '%';
+    }));
+    // Small delay between batches to respect rate limit
+    if(i + batchSize < lines.length) await new Promise(r => setTimeout(r, 300));
+  }
+
+  status.textContent = `✅ Done! ${done} images fetched.`;
+
+  // Auto-enable image tab + overlay for better text visibility
+  setBgTab('image');
+  const overlayCk = document.getElementById('overlay-chk');
+  if(overlayCk && !overlayCk.checked){
+    overlayCk.checked = true;
+    document.getElementById('overlay-settings').style.display = 'block';
+    // Set overlay to 50% dark
+    document.getElementById('overlay-op').value = 50;
+    document.getElementById('overlay-op-num').value = 50;
+    document.getElementById('overlay-op-val').textContent = 50;
+  }
+  renderThumbs();
+  renderAll();
+
+  setTimeout(() => { progress.style.display = 'none'; bar.style.width = '0%'; }, 3000);
+}
+
+// ★ FLAG / LOGO SYSTEM
+// flagcdn.com country codes
+const COUNTRIES = [
+  {name:'Afghanistan',code:'af'},{name:'Albania',code:'al'},{name:'Algeria',code:'dz'},
+  {name:'Argentina',code:'ar'},{name:'Australia',code:'au'},{name:'Austria',code:'at'},
+  {name:'Bangladesh',code:'bd'},{name:'Belgium',code:'be'},{name:'Brazil',code:'br'},
+  {name:'Canada',code:'ca'},{name:'Chile',code:'cl'},{name:'China',code:'cn'},
+  {name:'Colombia',code:'co'},{name:'Croatia',code:'hr'},{name:'Czech Republic',code:'cz'},
+  {name:'Denmark',code:'dk'},{name:'Egypt',code:'eg'},{name:'Finland',code:'fi'},
+  {name:'France',code:'fr'},{name:'Germany',code:'de'},{name:'Ghana',code:'gh'},
+  {name:'Greece',code:'gr'},{name:'Hungary',code:'hu'},{name:'India',code:'in'},
+  {name:'Indonesia',code:'id'},{name:'Iran',code:'ir'},{name:'Iraq',code:'iq'},
+  {name:'Ireland',code:'ie'},{name:'Israel',code:'il'},{name:'Italy',code:'it'},
+  {name:'Japan',code:'jp'},{name:'Jordan',code:'jo'},{name:'Kenya',code:'ke'},
+  {name:'Kuwait',code:'kw'},{name:'Lebanon',code:'lb'},{name:'Luxembourg',code:'lu'},
+  {name:'Malaysia',code:'my'},{name:'Mexico',code:'mx'},{name:'Morocco',code:'ma'},
+  {name:'Netherlands',code:'nl'},{name:'New Zealand',code:'nz'},{name:'Nigeria',code:'ng'},
+  {name:'Norway',code:'no'},{name:'Oman',code:'om'},{name:'Pakistan',code:'pk'},
+  {name:'Philippines',code:'ph'},{name:'Poland',code:'pl'},{name:'Portugal',code:'pt'},
+  {name:'Qatar',code:'qa'},{name:'Romania',code:'ro'},{name:'Russia',code:'ru'},
+  {name:'Saudi Arabia',code:'sa'},{name:'Singapore',code:'sg'},{name:'South Africa',code:'za'},
+  {name:'South Korea',code:'kr'},{name:'Spain',code:'es'},{name:'Sri Lanka',code:'lk'},
+  {name:'Sweden',code:'se'},{name:'Switzerland',code:'ch'},{name:'Thailand',code:'th'},
+  {name:'Turkey',code:'tr'},{name:'UAE',code:'ae'},{name:'Uganda',code:'ug'},
+  {name:'UK',code:'gb'},{name:'Ukraine',code:'ua'},{name:'USA',code:'us'},
+  {name:'Vietnam',code:'vn'},{name:'Yemen',code:'ye'},{name:'Zimbabwe',code:'zw'},
+  {name:'Europe',code:'eu'},{name:'Hong Kong',code:'hk'},{name:'Taiwan',code:'tw'},
+  {name:'Dubai',code:'ae'},{name:'Scotland',code:'gb-sct'},{name:'Wales',code:'gb-wls'},
+  {name:'Malta',code:'mt'},{name:'Cyprus',code:'cy'},{name:'Iceland',code:'is'},
+  {name:'Slovakia',code:'sk'},{name:'Slovenia',code:'si'},{name:'Bulgaria',code:'bg'},
+  {name:'Serbia',code:'rs'},{name:'Bosnia',code:'ba'},{name:'Albania',code:'al'},
+  {name:'Nepal',code:'np'},{name:'Myanmar',code:'mm'},{name:'Cambodia',code:'kh'},
+  {name:'Bahrain',code:'bh'},{name:'Jordan',code:'jo'},{name:'Libya',code:'ly'},
+];
+
+function getFlagUrl(code){ return `https://flagcdn.com/w160/${code}.png`; }
+
+let selectedFlag = null;
+let flagHAlign = 'center';
+
+function searchFlag(){
+  const q = document.getElementById('flag-search').value.toLowerCase().trim();
+  const results = document.getElementById('flag-results');
+  if(!q){ results.innerHTML = ''; return; }
+  const matches = COUNTRIES.filter(c => c.name.toLowerCase().includes(q)).slice(0, 15);
+  if(matches.length === 0){
+    results.innerHTML = '<p style="font-size:11px;color:var(--text-muted)">No country found</p>';
+    return;
+  }
+  results.innerHTML = matches.map(c =>
+    `<button onclick="selectFlag('${c.code}','${c.name}')" style="padding:5px 8px;border:1px solid var(--border);border-radius:8px;background:var(--bg-input);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px;font-family:'Poppins',sans-serif">
+      <img src="${getFlagUrl(c.code)}" style="width:28px;height:19px;object-fit:cover;border-radius:3px;border:1px solid rgba(255,255,255,.1)"/>
+      <span style="font-size:10px;color:var(--text-primary)">${c.name}</span>
+    </button>`
+  ).join('');
+}
+
+function selectFlag(code, name){
+  const flagObj = {code, name, url: getFlagUrl(code)};
+  selectedFlag = flagObj;
+  document.getElementById('flag-enabled').checked = true;
+
+  // Show preview
+  const preview = document.getElementById('flag-selected-emoji');
+  preview.innerHTML = `<img src="${getFlagUrl(code)}" style="width:80px;height:54px;object-fit:cover;border-radius:6px;border:2px solid var(--border)"/>`;
+  document.getElementById('flag-selected-name').textContent = name;
+  document.getElementById('flag-selected-preview').style.display = 'block';
+  document.getElementById('flag-search').value = '';
+  document.getElementById('flag-results').innerHTML = '';
+
+  // Apply ONLY to selected cards, or globally if none selected
+  const selectedCards = [...state.selected];
+  if(selectedCards.length > 0){
+    selectedCards.forEach(idx => { state.perCardFlag[idx] = flagObj; });
+    // Show indicator
+    document.getElementById('flag-selected-name').textContent = name + ' → ' + selectedCards.length + ' card(s)';
+  } else {
+    // No card selected = apply to ALL (global)
+    state.perCardFlag = {};
+  }
+  renderAll();
+}
+
+function clearFlag(){
+  selectedFlag = null;
+  state.perCardFlag = {};
+  document.getElementById('flag-enabled').checked = false;
+  document.getElementById('flag-selected-preview').style.display = 'none';
+  renderAll();
+}
+
+function setFlagAlign(a){
+  flagHAlign = a;
+  ['left','center','right'].forEach(x => {
+    const el = document.getElementById('flag-h-'+x);
+    if(el) el.classList.toggle('active', x===a);
+  });
+  renderAll();
+}
+
+// Draw flag on canvas using actual flag image
+const _flagImgCache = {};
+function drawFlag(ctx, w, h, _scale, cardIdx){
+  if(!chk('flag-enabled')) return;
+  // Per-card flag takes priority, then global selectedFlag
+  const flag = (state.perCardFlag && state.perCardFlag[cardIdx]) 
+    ? state.perCardFlag[cardIdx] 
+    : (Object.keys(state.perCardFlag||{}).length === 0 ? selectedFlag : null);
+  if(!flag) return;
+  const selectedFlag_local = flag;
+  const size = Math.round(parseInt(v('flag-size')||80) * _scale);
+  // Flag ratio is typically 3:2
+  const flagW = size;
+  const flagH = Math.round(size * 0.67);
+  const yPct = parseInt(v('flag-y')||15) / 100;
+  const cy = Math.round(yPct * h);
+  let cx = w/2;
+  if(flagHAlign === 'left') cx = Math.round(w * 0.08) + flagW/2;
+  if(flagHAlign === 'right') cx = w - Math.round(w * 0.08) - flagW/2;
+  const dx = cx - flagW/2;
+  const dy = cy - flagH/2;
+
+  const url = selectedFlag_local.url;
+  if(_flagImgCache[url] && _flagImgCache[url].complete){
+    ctx.save();
+    // Rounded corners for flag
+    const r = Math.round(6 * _scale);
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(dx, dy, flagW, flagH, r) : ctx.rect(dx, dy, flagW, flagH);
+    ctx.clip();
+    ctx.drawImage(_flagImgCache[url], dx, dy, flagW, flagH);
+    ctx.restore();
+  } else {
+    // Load image and cache it
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => { _flagImgCache[url] = img; renderAll(); };
+    img.src = url;
+    _flagImgCache[url] = img;
+  }
+}
+// Init
+initPalettes();
+updateCTAPosIndicator();
+updateSubPosIndicator();
+renderAll();
+</script>
+</body>
+</html>
